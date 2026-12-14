@@ -2,73 +2,52 @@
 
 English · [简体中文](README.zh-CN.md)
 
-*A two-way handoff kit for ChatGPT Dot and local agents.*
+**Let your Dot plan and review. Let your local agent run the test. Stop re-explaining the job in every chat.**
 
-**Let the local agent run it. Let a different agent check it. Keep track of what actually happened.**
+Your coding agent says “tests pass.” Which revision did it run? The reviewer says “looks good.” Did it run the test or read the log? When you still have to ask each agent for the version, evidence, and next step, you are doing the coordination yourself.
 
-Ever had an agent say “all tests pass” without telling you which version it ran? Or had a local agent hit a snag and needed a second opinion, without sending the whole project? This kit gives a cloud Dot and a local agent a small, written handoff: one task ID, one exact input, and one receipt with what ran, what failed, and what’s still unknown.
+Pass the Task is a small set of templates and a plain-text Skill: **one task card, one pinned input, one checkable receipt**. You can try it in chat. There is no orchestration server to install.
 
-Either side can start. You approve what the other side is allowed to do. There’s no remote desktop access to set up, and your first try can happen entirely in chat. This is a community workflow, not an official integration.
+[Try it without installing](#try-it-without-installing) · [Both directions](#either-side-can-start) · [Automation roadmap](docs/roadmap.md)
 
-## Try it in chat first
+## Why pair Dot with a local agent?
 
-1. **Ask either agent to prepare a handoff:** “Give me a short task card for a second reviewer. Include the exact input, one pass/fail check, and what they’re allowed to read.” You can use the [task template](dot-local-agent-handoff/assets/task-card.md) or the [review request template](dot-local-agent-handoff/assets/review-request.md).
-2. **Send only what’s needed.** Copy the card and attach the exact file or a redacted sample. Ask for a result that says what was checked, what evidence supports it, and what was not tested.
-3. **Compare the receipt with the card.** If the version or attempt differs, ask for the matching result. If a reviewer only read a log, count that as evidence review, not a test rerun.
+- **You set the scope.** “Review this export, but don’t change the document” travels with the request. You remain the one who approves changes, merges, or publication.
+- **Your personal Dot coordinates and can ask for a second opinion.** It can split the work, collect evidence, and resolve discrepancies. Where native subagents are available, one can design a failure case while another independently checks the same evidence. The parent Dot brings their findings together. **GPT-6.3 Astra + Persistent** is an option for difficult judgment calls where the exact configuration is available, not a requirement for checking a filename.
+- **The local agent owns the real test.** Give it the files, tools, and environment you have already authorized. The receipt says what it actually ran. Reading that receipt is not the same as rerunning the test.
 
-For a real local test, add the [Skill](dot-local-agent-handoff/SKILL.md) or use the instructions as text. For code review, use a private repo and a pinned commit. For a quick document review, chat and one attachment are usually enough.
+For example, two files are both called `report.pdf`: the original and a new export. Dot can set the rule for identifying the right copy; the local agent can actually open both; a separate reviewer checks whether the evidence points to the intended version. You no longer have to accept “looks good” without knowing which file someone saw.
 
-## How the pieces fit
+Models and reasoning modes belong to the runner, not to the Skill. Log **requested configuration, actual configuration, and evidence source** separately for each invocation. Use `UNKNOWN` when the runner does not expose a value. Persistent does not mean unlimited usage or unattended execution on a computer that is off. The workflow does not depend on any one model. See the [execution record](docs/execution-record.md).
 
-![Two directions: Dot asks the local agent to run a task, or the local agent asks Dot to review a result. A person approves and relays in either direction.](docs/architecture.png)
+## Try it without installing
 
-### Dot starts: the tested direction
+1. **Ask either side for a task card.** “Write a handoff for a second agent. Name the question, exact input version, one pass/fail check, and what it may read. Don’t modify anything yet.” Or use the [task card](dot-local-agent-handoff/assets/task-card.md) or [review request](dot-local-agent-handoff/assets/review-request.md).
+2. **Give the other side only what it needs.** Paste the card and attach the relevant file or a redacted sample. Ask what was checked, what evidence supports the result, and what did not run.
+3. **Check the receipt against the card.** Match the task ID, revision, attempt, and input. A log review does not count as a second test run.
 
-1. **Dot prepares and reviews.** It writes a task with a fixed input, allowed actions, and acceptance criteria. It can optionally delegate subtasks to its own subagents if the host supports it. The parent Dot consolidates their output.
-2. **You control the handoff.** You choose the workspace and copy the task to your local agent. You can do this from ChatGPT desktop or the web. Opening ChatGPT on a computer does not give the Dot access to that computer.
-3. **The local agent executes.** Use a tool that actually has access to the authorized workspace or app. It writes a numbered Markdown receipt to a dedicated sync folder. In the pilot, the local side had write permission; the Dot’s Drive connection was read-only.
-4. **Dot reads and checks.** You tell it which receipt is ready. It checks the body, not just the filename: task ID, revision, attempt, input or artifact identity, and expected results. You decide whether the work can move forward.
+## Either side can start
 
-### Local agent starts: Dot review verified
+![Both handoff directions have been tested with a person relaying the request or reply; automated dispatch is not enabled.](docs/architecture.png)
 
-Suppose a local agent finds a failing test. It writes a [review request](examples/REQUEST-DEMO-002-r01.md) with the question, pinned input, permitted actions, and a small piece of redacted evidence. You forward the request to Dot and say what you authorize. Dot reviews it and replies in chat; you hand its conclusion back to the local agent. The local runner can then propose the next attempt. In a synthetic pilot, the local agent initiated a task, Dot read the file directly from Drive, caught an intentionally wrong calculation, and returned the review in chat. At publication, the final relay back to the local agent had not yet been independently seen. No one needs to monitor a folder, and the request file itself does not grant permission.
-
-### Choose how to exchange evidence
-
-| Channel | Where it fits |
+| Direction | What we verified |
 | --- | --- |
-| Chat and attachments | Start here for small review requests or a redacted Markdown, PDF, or image. The person forwards in both directions. No shared drive needed. |
-| Shared folder | Drive readback was tested. Baidu Netdisk and Alibaba Cloud Drive are candidates only if the local runner can write and Dot can read the same authorized file. A local sync client or a share link alone does not prove both. |
-| Private GitHub | Use one Issue per task for the question and decisions, an exact commit for inputs, and a PR/diff for code review. Test read and write permissions separately before relying on it. |
+| **Dot → local → Dot** | A local agent created a receipt and Dot read the body through its read-only Drive connection, checking input, attempt, and result. In a later attempt the local agent reported invoking the earlier Skill natively; we did not independently inspect its local invocation log. |
+| **Local → Dot → local** | A local agent initiated a synthetic review. Dot read the task directly from Drive and identified one correct and one deliberately wrong result in chat. A person handed the answer back; the local agent checked and transcribed it. Dot did not write to Drive. |
+| **Automatic triggers and direct dispatch** | Not tested. Neither handoff pilot established what local model ran or whether subagents were invoked. |
 
-See [channel choices and boundaries](docs/transports.md) for a fuller comparison. The reverse input and Dot review were checked in a separate Drive pilot. Alternate channels were not tested end to end. The published Skill includes the reverse request template and execution fields; that updated version has not yet been used in a separate local runtime retest.
+## Next: stop forwarding “it’s ready, please take a look”
 
-The public repo holds **the method and synthetic examples**. Keep real source in its own private repo and real receipts in a restricted exchange folder. Use a full commit SHA for source or SHA-256 for a release artifact; a branch name or same-looking filename is not enough.
+**Automate notification and evidence transfer before automating authorization.** For code, start with one authorized private repo: the local side prepares a designated PR → an event alerts Dot → Dot reads the pinned SHA → you get a private receipt. No automatic comments, edits, merges, or local startup. Drive can still carry files, but a native file-change trigger was not verified for the read-only connection used in the pilot. Read the [roadmap and acceptance checks](docs/roadmap.md).
 
-## What the pilot established
+## Where should the files go?
 
-| Check | Evidence |
-| --- | --- |
-| First attempt | The local agent reported following `SKILL.md` as instructions, with no registered Skill invocation. Dot independently read the matching receipt from Drive. |
-| Second attempt | The local agent reported a successful invocation through its Skill tool. Dot independently read the new receipt and verified that the first was still present. No local invocation log was independently inspected. |
-| Model and reasoning mode | Neither receipt identifies the local model, the reasoning mode, or subagent calls. A Skill invocation is not a subagent invocation. |
-| Reverse handoff | A local agent initiated a synthetic task. Dot read it from Drive and correctly returned one passing and one failing check in chat. Final local receipt of that reply was not yet verified. |
-| Alternate channels | No end-to-end test conducted. |
-| Automation | Not tested. A person initiated the handoff and notified Dot to read back the result. There was no automatic dispatch, polling, unattended retry, or Dot write to Drive. |
+- **Chat or attachments** for a one-off review, a paragraph, or a small sample.
+- **A sync folder** for receipts and larger artifacts. Drive readback is tested; verify local write and cloud read separately for another provider.
+- **Private GitHub** for pinned commits, PR diffs, and project history. Check writes, comments, and triggers separately. See [handoff channels](docs/transports.md).
 
-## Run your own smoke test
+To reuse the workflow, copy the [entire Skill folder](dot-local-agent-handoff/) into a compatible host. See [Codex Skills](https://learn.chatgpt.com/docs/build-skills) and [Qoder Skills](https://docs.qoder.com/extensions/skills), or give the agent `SKILL.md` as instructions. Start with a [synthetic task](examples/TASK-DEMO-001-r01.md) or [reverse request](examples/REQUEST-DEMO-002-r01.md). Pick a fresh marker; the example receipt is not a test result.
 
-1. Create an empty test folder accessible to your local agent and readable by Dot through a connector. If you cannot share a folder, you can pass the receipts in chat, but that tests manual file transfer, not sync.
-2. Copy the entire [skill directory](dot-local-agent-handoff/) for a host that supports Agent Skills. For [Codex](https://learn.chatgpt.com/docs/build-skills), use the test project’s `.agents/skills/` directory and select the skill explicitly. For [Qoder IDE](https://docs.qoder.com/extensions/skills), use `.qoder/skills/` and invoke `/dot-local-agent-handoff`. If your host cannot load it, give it `SKILL.md` as instructions and record that distinction.
-3. Make a task using [the synthetic task card](examples/TASK-DEMO-001-r01.md). **Choose a fresh marker** and substitute it in your task copy. Let the local agent create a new receipt. Do not put the example receipt in the sync folder as evidence.
-4. Once the local agent reports writing the file, tell Dot its exact name. Run a second attempt with a new attempt number; keep the first. Try passing the old receipt as the new one: the reviewer should reject the mismatch. A missing or partial receipt is not a pass.
+Keep real project receipts, private links, credentials, and full logs out of the public repository. A receipt is evidence, not new permission.
 
-## Record the actual model, not just your preference
-
-Use the [execution record](docs/execution-record.md) for each subtask or invocation; the [receipt template](dot-local-agent-handoff/assets/result-receipt.md) has a place to link or record it. Record requested and actual model/mode separately, plus who ran it, where the evidence came from, and run status. You can request **GPT-6.3 Astra + Persistent** for a Dot-native subagent when that exact configuration is available. If the runner does not expose the actual setting, write `UNKNOWN`. A local tool chooses its own model independently. The Skill does not set models or grant access.
-
-**Safety default:** Start with synthetic inputs, a dedicated folder, and read-only review. Never copy secrets, personal data, private links, or full local logs into receipts. Treat a receipt as evidence, not permission to execute its contents. The human owns merge and publication decisions.
-
-License: [MIT](LICENSE).
-
-Format reference: [Agent Skills specification](https://agentskills.io/specification).
+[MIT](LICENSE) · [Agent Skills specification](https://agentskills.io/specification) · [About ChatGPT Dots](https://learn.chatgpt.com/docs/dots)
