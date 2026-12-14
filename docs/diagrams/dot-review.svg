@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" width="1000" height="360" role="img" aria-labelledby="title desc">
+<title id="title">A Dot-native parallel review pattern</title>
+<desc id="desc">The user authorizes one pinned input. Dot asks two optional native subagents for independent analyses, compares the findings, and reports to the human.</desc>
+<rect x="1" y="1" width="998" height="358" rx="20" fill="#F2F6FB" stroke="#CAD8E7"/>
+<g fill="none" stroke="#426683" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M500 111v18H250v14l-5-6m5 6 5-6M500 129h250v14l-5-6m5 6 5-6"/>
+<path d="M250 242v21h250v15l-5-6m5 6 5-6M750 242v21H500"/>
+</g>
+<g font-family="system-ui, 'Noto Sans CJK SC', sans-serif" text-anchor="middle" fill="#214260">
+<text x="500" y="36" font-size="17" font-weight="700">可选用法 · OPTIONAL REVIEW PATTERN</text>
+<rect x="294" y="55" width="412" height="54" rx="12" fill="#DDEAF8" stroke="#9CB7D2"/>
+<text x="500" y="89" font-size="20" font-weight="650">你指定版本 → Dot 拆成两个只读任务</text>
+<rect x="63" y="147" width="374" height="92" rx="12" fill="#E3EEF9" stroke="#9CB7D2"/>
+<text x="250" y="183" font-size="21" font-weight="700">A · 提出反例</text>
+<text x="250" y="215" font-size="17">Native subagent A · failure cases</text>
+<rect x="563" y="147" width="374" height="92" rx="12" fill="#E1F2E9" stroke="#9ABEB1"/>
+<text x="750" y="183" font-size="21" font-weight="700" fill="#21564E">B · 独立核对回执</text>
+<text x="750" y="215" font-size="17" fill="#21564E">Native subagent B · evidence check</text>
+<rect x="211" y="282" width="578" height="52" rx="12" fill="#DDEAF8" stroke="#9CB7D2"/>
+<text x="500" y="315" font-size="19" font-weight="650">Dot 汇总分歧与缺证 → 你决定下一步</text>
+</g>
+</svg>

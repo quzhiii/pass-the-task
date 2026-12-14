@@ -8,6 +8,8 @@
 
 [直接试](#不安装直接试) · [实测记录](docs/validation.md) · [技术路线图](docs/roadmap.zh-CN.md)
 
+![Dot 负责协调与复核，人授权并转交，本地 Agent 负责执行。](docs/diagrams/handoff-strip.svg)
+
 ## 不安装，直接试
 
 1. **请任意一边写交接单。** 复制这句：「给我一张可交给另一个 Agent 的任务单。写清要判断的问题、准确的输入版本、一个通过条件，以及它可以读什么；先不要改文件。」
@@ -27,6 +29,29 @@ python3 dot-local-agent-handoff/scripts/validate.py examples/json/task.json exam
 ## 三方各做什么
 
 **你**定目标和权限；**个人 Dot**拆任务、分配可用的原生子代理并汇总独立复核；**本地 Agent**在你授权的环境里真跑。复杂判断可在可用时选 GPT-6.3 Astra + Persistent，普通核对不必用同一配置。模型由运行端决定，实际配置看不到就记 `UNKNOWN`。见[执行记录](docs/execution-record.md)。
+
+![人决定范围；Dot 规划复核；本地 Agent 执行并产出回执。](docs/diagrams/roles.svg)
+
+## 怎么请 Dot 用原生子代理
+
+在**个人 Dot 对话**发下面这段即可。把附件和示例版本换成你的材料；不需要用本地 Skill 去调用云端模型。
+
+```text
+请只读复核我附上的任务单和回执，以任务单中的完整提交 SHA
+或文件哈希为固定版本。不要修改文件，也不要运行本机命令。
+
+如果当前支持，请用两位 Dot 原生子代理，均请求 GPT-6.3 Astra
++ Persistent：A 独立找两个可能误判为通过的情况；
+B 独立核对版本和回执，看现有证据到底支持哪些结论。
+请先让两位分别判断，再由你汇总分歧、缺少的证据和最小补测。
+
+请记录每位是否实际运行、用的模型和推理模式。看不到就写
+UNKNOWN，不支持就告诉我。不要另开 Work 或 Codex 任务。
+```
+
+![示例分工：原生子代理 A 找反例，B 只读核对证据，主 Dot 综合，人放行。](docs/diagrams/dot-review.svg)
+
+这是**可选分工方式**，不是已自动化的交接链路。模型和模式取决于宿主实际可用性；没运行便不能声称已使用。只有一次简单读回时不用额外分派。另见[Skill 分派规则](dot-local-agent-handoff/references/dot-delegation.md)。
 
 ## 两边都能发起
 

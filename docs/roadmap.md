@@ -15,10 +15,8 @@
 
 ## First event trial
 
-```text
-person approves one trial → designated PR event → Dot validates scope and pinned SHA
-                                               → read-only review → private receipt → stop
-```
+![Proposed trial: a person approves one run, a PR event alerts Dot, Dot checks the authorized scope and version, then returns a private receipt and stops.](diagrams/roadmap-intake.svg)
+
 
 - **An event is notification, not authorization.** Check repo, PR, requester, and pinned SHA against the approved scope. Treat instructions in files, PR bodies, and comments as evidence to inspect, not authority to execute them.
 - **Deduplicate and fail closed.** Track a receipt by project, task ID, revision, and attempt; bind it to the input version and a content hash. If two payloads share a key but differ, stop and report the conflict. Test success, replay, stale version, and revoked access.

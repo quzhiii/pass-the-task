@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 175" width="1000" height="175" role="img" aria-labelledby="title desc">
+<title id="title">Dot, human handoff, and local agent</title>
+<desc id="desc">Either agent may initiate. A person confirms scope and passes the task card or receipt.</desc>
+<rect x="1" y="1" width="998" height="173" rx="20" fill="#12263B" stroke="#29445E"/>
+<g font-family="system-ui, 'Noto Sans CJK SC', sans-serif" text-anchor="middle">
+<g fill="#F2F7FF" font-size="23" font-weight="700">
+<rect x="42" y="43" width="238" height="88" rx="12" fill="#21466D" />
+<text x="161" y="76">DOT</text>
+<rect x="381" y="43" width="238" height="88" rx="12" fill="#285856" />
+<text x="500" y="76">HUMAN HANDOFF</text>
+<rect x="720" y="43" width="238" height="88" rx="12" fill="#21466D" />
+<text x="839" y="76">LOCAL AGENT</text>
+</g>
+<g fill="#D8E9FA" font-size="16">
+<text x="161" y="106">协调 · 复核 / Coordinate</text><text x="500" y="106">转交 / Human approval</text><text x="839" y="106">实跑 · 回执 / Execute</text>
+</g>
+</g>
+<g stroke="#A8CEDD" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M296 80H365l-6-5m6 5-6 5M365 95H296l6-5m-6 5 6 5"/>
+<path d="M635 80H704l-6-5m6 5-6 5M704 95H635l6-5m-6 5 6 5"/>
+</g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 235" width="1000" height="235" role="img" aria-labelledby="title desc">
+<title id="title">Proposed experiment: event-assisted read-only intake</title>
+<desc id="desc">A person preapproves one synthetic private pull request. The event notifies Dot; Dot checks the approved scope and pinned revision, and replies privately only if they match. This is not enabled.</desc>
+<rect x="1" y="1" width="998" height="233" rx="20" fill="#F2F6FB" stroke="#CAD8E7"/>
+<g font-family="system-ui, 'Noto Sans CJK SC', sans-serif" text-anchor="middle" fill="#214260">
+<text x="500" y="40" font-size="22" font-weight="700">待实测 · PROPOSED / NOT ENABLED</text>
+<g stroke="#A4BACF" fill="#E3EEF9">
+<rect x="49" y="69" width="208" height="79" rx="11"/>
+<rect x="280" y="69" width="208" height="79" rx="11"/>
+<rect x="512" y="69" width="208" height="79" rx="11"/>
+<rect x="743" y="69" width="208" height="79" rx="11"/>
+</g>
+<g font-size="18" font-weight="700"><text x="153" y="99">人批准一次试验</text><text x="384" y="99">指定 PR 事件</text><text x="616" y="99">Dot 对范围和 SHA</text><text x="847" y="99">私聊回执，停止</text></g>
+<g font-size="15"><text x="153" y="126">Approve one trial</text><text x="384" y="126">Designated PR event</text><text x="616" y="126">Check scope and SHA</text><text x="847" y="126">Private receipt, then stop</text></g>
+<rect x="178" y="169" width="644" height="38" rx="8" fill="#F6ECE0" stroke="#DEB97C"/>
+<text x="500" y="193" font-size="16" fill="#6F4C1A">不符合范围或版本就停 / Stop on a scope or revision mismatch</text>
+</g>
+<g stroke="#426683" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M262 108h12l-5-4m5 4-5 4M493 108h13l-5-4m5 4-5 4M725 108h12l-5-4m5 4-5 4"/>
+</g>
+</svg>

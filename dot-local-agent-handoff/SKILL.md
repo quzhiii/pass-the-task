@@ -16,6 +16,8 @@ description: Prepare and review human-approved task cards, local-agent review re
 
 人可用聊天和附件转交；共享目录或私有 GitHub 仅在分别确认了对象、读写权限和此次动作后使用。复核方无写权限时，在原聊天交回结论，不更改共享设置。
 
+若用户明确要求 Dot 原生子代理，且当前角色确实是具有该能力的 Dot，读 [Dot 分派规则](references/dot-delegation.md)。本地 Agent 只交接请求，不代替用户或 Dot 启动子代理。不把请求配置当作实际配置。
+
 若任务和回执已经附带结构化 JSON，可按[可选校验说明](references/structured-check.md)只读核对。匹配不代表业务通过。
 
 如果先做合成验证，使用 [回执探针](references/receipt-probe.md)。不要为普通任务预读全部参考。

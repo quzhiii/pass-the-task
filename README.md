@@ -8,6 +8,8 @@ Your local agent says “tests pass.” Did Dot review the same files, or yester
 
 [Try in chat](#try-it-without-installing) · [What passed](docs/validation.md) · [Roadmap](docs/roadmap.md)
 
+![Dot coordinates and reviews, a person approves and relays, and a local agent executes.](docs/diagrams/handoff-strip.svg)
+
 ## Try it without installing
 
 1. **Ask either side for a task card.** “Write a handoff for a second agent. Name the question, exact input version, one pass/fail check, and what it may read. Don’t modify anything yet.” Or use the [task card](dot-local-agent-handoff/assets/task-card.md) or [review request](dot-local-agent-handoff/assets/review-request.md).
@@ -27,6 +29,32 @@ It rejects a receipt marked `PASS` because it belongs to attempt `a01`, not `a02
 ## Who does what?
 
 **You** decide the goal and scope. **Your personal Dot** breaks up the work, can assign native subagents when available, and reconciles independent checks. **The local agent** runs the actual test in the authorized environment. Choose GPT-6.3 Astra + Persistent for difficult judgments only where available. The runner sets the model; use `UNKNOWN` when it does not expose the actual configuration. See the [execution record](docs/execution-record.md).
+
+![The human sets scope, Dot plans and reviews, and the local agent executes and leaves a receipt.](docs/diagrams/roles.svg)
+
+## Ask Dot for native subagents
+
+Send this in your **personal Dot conversation**, with the task card and receipt attached. Replace the example with your own authorized input and pinned version.
+
+```text
+Review the attached task card and receipt using the full commit SHA or
+file hash on the card as the pinned input. Read only. Do not edit files
+or run commands on my computer.
+
+If available, use two Dot-native subagents, both requesting GPT-6.3 Astra
++ Persistent. A independently proposes two ways to get a false pass.
+B independently checks the version and what the receipt actually supports.
+Keep their initial reviews separate, then summarize disagreements, missing
+evidence, and the smallest follow-up check.
+
+Report whether each invocation ran and its actual model and reasoning mode.
+Use UNKNOWN if not visible; tell me if unavailable. Do not open a separate
+Work or Codex task.
+```
+
+![Optional review pattern: native subagent A considers failure cases; B checks evidence; Dot combines the findings and the human decides.](docs/diagrams/dot-review.svg)
+
+This is an **optional delegation pattern**, not an automated handoff. Availability depends on the host. A requested model is not proof it ran. Skip delegation for a simple readback. See the [Skill delegation rules](dot-local-agent-handoff/references/dot-delegation.md).
 
 ## Either side can start
 
