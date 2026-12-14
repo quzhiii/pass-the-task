@@ -2,7 +2,7 @@
 
 [简体中文](roadmap.zh-CN.md) · [Compare channels](transports.md) · [What passed](validation.md) · [README](../README.md)
 
-![Manual relay observed; validate intake, return delivery, and optional local actions in separate stages.](diagrams/transport-roadmap.svg)
+See the [diagram in the README](../README.md#technical-roadmap) for an overview.
 
 **Next trial:** use one synthetic bundle and a dedicated project inbox. Keep the download click for now. If the same people regularly exchange patches, test one read from a private delivery repo before adding events. For documents, reuse a suitably restricted sync folder. No new service is necessary for a one-off handoff.
 

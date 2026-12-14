@@ -65,15 +65,20 @@ The host controls availability. A request doesn’t establish which model ran. [
 
 ## Technical roadmap
 
-![Four stages: manual handoffs verified; limited intake, authorized return and optional local actions tested independently.](docs/diagrams/transport-roadmap.svg)
+```mermaid
+flowchart LR
+    A["0. Manual handoff both ways"] --> B["1. Fetch a pinned bundle"]
+    B --> C["2. Return and read back the result"]
+    C -.-> D["3. Run a local check"]
+```
 
-**Observed:** manual handoffs in both directions. **Next gate:** Dot can deliver one synthetic bundle to an approved location and the local side can retrieve the exact bytes. An event can replace an “it’s ready” message, not delivery permissions. See the [roadmap and acceptance checks](docs/roadmap.md).
+Manual handoffs have been verified in both directions. Automatic return delivery and local execution have not. The dotted arrow marks a local check that the device owner must approve separately. See the [roadmap and acceptance checks](docs/roadmap.md).
 
 ### How should the files travel?
 
 Start with a private chat or attachment. **Receiving a patch doesn’t authorize applying it.** Keep real receipts, credentials, private links and full logs out of this public repository.
 
-The [roadmap](docs/roadmap.md) separates manual transfer (0), limited intake and read-only checks (1), authorized return delivery (2) and optional local actions (3). To skip the manual download, first verify that Dot can deliver to an approved [shared folder or private repository](docs/transports.md) and the local side can read back the same file.
+To skip the manual download, first verify that Dot can deliver to an approved [shared folder or private repository](docs/transports.md) and the local side can read back the same file. A notification can tell you a file is ready, but cannot grant write access.
 
 For reuse, copy the [entire Skill folder](dot-local-agent-handoff/) into a compatible host, or share [SKILL.md](dot-local-agent-handoff/SKILL.md) as instructions. Try a [sample task](examples/TASK-DEMO-001-r01.md) or [reverse request](examples/REQUEST-DEMO-002-r01.md) with a fresh marker.
 
