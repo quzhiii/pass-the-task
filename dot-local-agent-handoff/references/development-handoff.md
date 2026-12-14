@@ -1,0 +1,11 @@
+# Development handoff / 补丁交接
+
+Use this for versioned code work only. The lightweight Markdown task and receipt remain the default. / 只在任务交付代码差异时用；普通交接不必填开发扩展。
+
+1. **Agree on the input.** Record the repository or fixture ID, full base commit, and any prerequisite patches in order with byte SHA-256. Name the allowed changes, verification entry points, and disallowed actions. A branch name alone is not a version. Compare the actual commit and prerequisites before using a patch.
+2. **Keep a falsifiable test.** On the authorized baseline, show a relevant regression failing for the expected assertion, not because of an import, setup or fixture error. Show the same test passing after the smallest fix, along with relevant existing tests. Record the actual command, environment, exit status, counts and skips. If you did not run it, say so.
+3. **Return the patch and evidence.** Include project, task, revision and attempt IDs, the patch filename and byte SHA-256, prerequisites, and the applicability check against the exact tree. Preserve the ordinary receipt; use the optional [development evidence fields and examples](development-protocol.md) when both sides want structured evidence.
+4. **Verify, then decide.** The reviewer gets the exact bytes and a clean, separately authorized checkout or fixture. Check the identifier, hash and allowed paths; inspect the proposed changes before making them executable. If authorized, run [`git apply --check`](https://git-scm.com/docs/git-apply) on the declared base plus prerequisites, then apply and run only approved tests in isolation. A clean check says the patch can apply, not that it is safe or correct. Mark independent execution separately from reading a receipt. Record the tested commit/tree and which bytes were reviewed.
+5. **Stop on a changed base.** Do not silently force or merge. If authorized to port the change, make a new revision against the actual new base, produce a new hash and replay red/green. Do not reuse the old independent verdict. The human decides what is applied to the target or released.
+
+The author, test writer, challenger and independent reviewer may be different agents or environments. Their actual roles and execution are recorded, not implied. This extension supplies no GitHub or shared-folder permissions and does not dispatch another agent on file arrival.

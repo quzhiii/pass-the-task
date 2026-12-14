@@ -1,8 +1,11 @@
 # Changelog / 版本记录
 
-## Unreleased / 主分支预览
+## Unreleased / 待审改动
 
-- Shortened the bilingual start page; moved detailed manual test evidence and compatibility boundaries into [Validation](docs/validation.md).
+- Added a two-track start page: no-install manual handoff and optional, versioned development handoff with an isolated synthetic red/green example.
+- Separated execution evidence from transport permissions and staged automatic receipt as a future, separately verified capability.
+
+- Recorded the separate independent rerun and added optional dev-1 sidecars without changing the basic Markdown handoff.
 - Added a dedicated independent review receipt and an optional read-only JSON envelope validator with synthetic examples and CLI regression tests.
 - Documented what nearby open-source projects do without asserting integration or feature parity.
 

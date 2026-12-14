@@ -1,0 +1,135 @@
+Synthetic bookstore | author replay | Linux x86_64; CPython 3.12.16; Git 2.56.1
+No external platform or transport. <repo> replaces the temporary checkout.
+Child label 'python' means the interpreter running replay.py.
+
+started UTC: 2026-12-14T10:49:23+00:00
+$ python3 examples/development-handoff/replay.py --verbose
+$ git init -q --object-format=sha1 --initial-branch=main --template=
+exit = 0
+$ git config core.autocrlf false
+exit = 0
+$ git config core.filemode false
+exit = 0
+author/committer date: 2001-01-01T00:00:00+0000
+$ git add --chmod=-x -- bookstore.py test_bookstore.py
+exit = 0
+$ git commit -qm 'Seed bookstore promotion'
+exit = 0
+$ git rev-parse HEAD
+51d6788cb15d175fee1e8a816569f9b5704fd065
+exit = 0
+$ git rev-parse 'HEAD^{tree}'
+a3739e8c3e028694bed653377d999f014cebacb1
+exit = 0
+$ git status --porcelain
+exit = 0
+r01/a01 base: 51d6788cb15d175fee1e8a816569f9b5704fd065
+$ python -E -S -B -m unittest -v test_bookstore
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+exit = 0
+  LEGACY: 2/2 passed (exit 0)
+regression.patch 527 bytes; SHA-256: 4809bcb879d38275c165f2ae4347b598cef150d82c87845e7bafa3fc226dd7af
+fix.patch 345 bytes; SHA-256: 859bf2cc6225e768854df752a4c5f9915d23b5ad495f0c1d0c532824dcacd87d
+$ git apply --check --index ../regression.patch ../fix.patch
+exit = 0
+$ git apply --check --index ../regression.patch
+exit = 0
+$ git apply --index ../regression.patch
+exit = 0
+$ python -E -S -B -m unittest -v test_bookstore test_boundary
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+test_five_books (test_boundary.BoundaryTests.test_five_books) ... ok
+test_three_books (test_boundary.BoundaryTests.test_three_books) ... FAIL
+
+======================================================================
+FAIL: test_three_books (test_boundary.BoundaryTests.test_three_books)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/test_boundary.py", line 8, in test_three_books
+    self.assertIs(earns_bookmark(3), True, "BOOKMARK_AT_THREE")
+AssertionError: False is not True : BOOKMARK_AT_THREE
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=1)
+exit = 1
+  RED: 3 passed, 1 failed at exactly 3 books (exit 1)
+$ git apply --check --index ../fix.patch
+exit = 0
+$ git apply --index ../fix.patch
+exit = 0
+$ python -E -S -B -m unittest -v test_bookstore test_boundary
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+test_five_books (test_boundary.BoundaryTests.test_five_books) ... ok
+test_three_books (test_boundary.BoundaryTests.test_three_books) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+exit = 0
+  GREEN: 4/4 passed (exit 0)
+$ python -E -S -B -m unittest -v test_bookstore
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+exit = 0
+  REGRESSION: 2/2 passed (exit 0)
+$ git diff --cached --check
+exit = 0
+$ git diff --exit-code
+exit = 0
+$ git ls-files --others
+exit = 0
+$ git write-tree
+536c67248f581664355d1ffb0f0428acc204b875
+exit = 0
+  Verified staged tree: 536c67248f581664355d1ffb0f0428acc204b875
+$ git init -q --object-format=sha1 --initial-branch=main --template=
+exit = 0
+$ git config core.autocrlf false
+exit = 0
+$ git config core.filemode false
+exit = 0
+author/committer date: 2001-01-01T00:00:00+0000
+$ git add --chmod=-x -- bookstore.py test_bookstore.py
+exit = 0
+$ git commit -qm 'Seed bookstore promotion'
+exit = 0
+author/committer date: 2001-01-02T00:00:00+0000
+$ git add --chmod=-x -- bookstore.py
+exit = 0
+$ git commit -qm 'Extract the minimum book count'
+exit = 0
+$ git rev-parse HEAD
+41fa97355cb6d718ae0827edadf611419afdda11
+exit = 0
+$ git rev-parse 'HEAD^{tree}'
+7bd394960a9156c69f07d6d20e008429736bd104
+exit = 0
+$ git status --porcelain
+exit = 0
+STOP_BASE_MISMATCH: r01 requires 51d6788cb15d175fee1e8a816569f9b5704fd065 found 41fa97355cb6d718ae0827edadf611419afdda11
+fix.patch 345 bytes; SHA-256: 859bf2cc6225e768854df752a4c5f9915d23b5ad495f0c1d0c532824dcacd87d
+$ git apply --check --index ../fix.patch
+error: patch failed: bookstore.py:1
+error: bookstore.py: patch does not apply
+exit = 1
+$ git status --porcelain
+exit = 0
+  Dry-run rejected stale fix (exit 1); no patch applied. New approval needed.
+PASS: r01 verified and stale application refused. r02 repair not run.
+replay exit = 0

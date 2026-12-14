@@ -2,16 +2,32 @@
 
 [English README](../README.md) · [中文首页](../README.zh-CN.md) · [Roadmap](roadmap.md)
 
-Both directions passed a **human-mediated smoke test**. The records below are public summaries, not the original receipts. All inputs were synthetic.
+Execution and delivery are different questions. Below, **historical observation**, **reproducible fixture**, **author-reported**, and **not verified** refer to different kinds of evidence. None grants a new permission.
 
-两个方向均已通过**人工转交版**测试。下表是公开脱敏摘要，不是原始回执。测试只使用合成输入。
+执行和交接分别看。**历史实测、公开合成可复跑、项目方报告、未验证**是四种不同等级的证据，不构成新的授权。
 
-| Check / 检查 | Observation / 实测证据 | Limit / 不代表 |
+## Verified or reproducible here / 有实测或可复跑材料
+
+| Scope / 范围 | What the evidence supports / 证据支持 | What it does not support / 不代表 |
 | --- | --- | --- |
-| Cloud starts / 云端发起 | The local agent wrote a fresh file. Dot read it directly through read-only Drive and checked task ID, revision, attempt, marker and values. / 本地 Agent 写新文件，Dot 通过只读 Drive 连接读正文并核对版本、尝试号、探针和结果。 | No native file event; no Dot write. / 无原生文件触发，不证明 Dot 可写。 |
-| Local starts / 本地发起 | Dot read the task body from Drive, returned one correct and one deliberately incorrect calculation, then a person forwarded the review. The local agent checked and transcribed it. / Dot 读任务正文，判出一对一错；人转回后本地 Agent 核对并转录。 | Not automatic transport or an independent application rerun. / 不是自动消息传输，也不是应用真机复跑。 |
-| Skill loading / Skill 加载 | Local runner first followed the Markdown, then reported native invocation of an earlier version. / 首次按文本执行，复测时本地 Agent 自报原生调用上一版。 | We did not inspect local runtime logs. Latest native load and the installer in specific clients remain unverified. / 未直接看本机运行日志；最新版原生加载、各客户端安装仍未复测。 |
-| Receipt checker / 回执校验器 | Run the [matching and stale example](../dot-local-agent-handoff/references/structured-check.md). CLI tests cover identity, stale version/attempt, artifact-byte hash, matching failure, replay, conflict and malformed records. / 正反例可复跑；CLI 测了标识、旧版本/尝试号、文件字节哈希、失败回执、重放、冲突及坏输入。 | A match is not proof that the task succeeded, evidence is truthful, or a human authorized it. Duplicate checks use only the explicitly supplied records. / 匹配不等于业务成功、证据真实或已获授权；查重仅覆盖显式给出的记录。 |
-| Model / 模型 | Dot may use native subagents where the actual host supports them. / 宿主能力可用时可用 Dot 原生子代理。 | These pilots did not prove any local model, reasoning mode, or subagent invocation. / 本轮不证明用了某个本地模型、推理模式或子代理。 |
+| Cloud starts, human-mediated / 云端发起、人工转交 | In a synthetic historical check the local agent wrote a new file. Dot read its body through a read-only Drive connector and checked task identity, revision, attempt, marker and values. / 本地写新文件，Dot 经只读 Drive 连接读回，核对任务、修订、尝试号、探针及结果。 | No native file trigger and no Dot write. / 无原生文件触发、未证明 Dot 可写。 |
+| Local starts, human-mediated / 本地发起、人工转交 | In a synthetic historical check Dot read the task body from Drive, distinguished a valid calculation from a planted error, and returned a review in chat. The person forwarded it; the local side transcribed it. / Dot 直读任务正文，在聊天指出埋错，人转回并由本地转录。 | No automatic return or independent application execution. Original receipts are not published here. / 不是自动回传，也未复跑真实应用；不发布原始回执。 |
+| Envelope checker / 回执校验 | [Read-only CLI and adversarial fixtures](../dot-local-agent-handoff/references/structured-check.md): identity, stale attempts, byte hash, replay, conflicting receipts and malformed input. / 可复跑校验：标识、旧尝试、字节哈希、重复、冲突和坏输入。 | A matching envelope is not proof of success, authorship, or permission. Duplicate detection covers only the supplied history. / 匹配不是业务通过、作者身份或授权证明；查重只覆盖显式历史。 |
+| Synthetic engineering / 合成开发 | [Run the public red–green example](../examples/development-handoff/) or read its [independent synthetic review](../examples/development-handoff/INDEPENDENT-REVIEW.md): deterministic baseline, real pre-fix assertion failure, a hashed Git patch, applied and rerun in an isolated checkout. The example shows stale-base rejection. / 确定基线，修复前真实断言失败，补丁按原始字节校验，在隔离副本应用并复跑，演示旧基线拦截。 | Runs on a synthetic fixture, not a private project, a specific commercial environment, a native Windows workspace, or an automated transport. / 仅证明合成行为，不证明私有项目、特定商业环境、本机 Windows 或自动传输。 |
+| Skill loading / Skill 加载 | An earlier local run used the Markdown, and the local runner reported loading an earlier Skill version natively. / 早期本地测试按 Markdown 执行，后续有本地 Agent 报告原生加载早期版本。 | No direct runtime-log check, and no promise that the current Skill loads in every host. / 未直查运行日志，本版也不保证各宿主可原生加载。 |
 
-**Compatibility / 兼容性：** Chat and Drive body readback were exercised. GitHub hosts this project; that does not prove its PR events or comment-writing work as a handoff adapter. The Skill follows the public Agent Skills format. A valid format, native client loading, and a complete trial are three different checks. / 聊天转交和 Drive 正文读回已经实测。仓库能发到 GitHub，不等于 PR 事件或自动评论已经适配。符合格式、客户端原生加载、完成实际交接是三件事。
+## A real hosted development workflow, author-reported / 一个真实研发闭环，由项目方报告
+
+The maintainers report an authorized setup where Dot read a fixed revision in a private GitHub repository, exported and checked source, ran Python and Node tests, wrote a product fix and regression tests, and provided a real Git patch after an independent challenge. A local reviewer reports independently applying or porting the patch and rerunning relevant tests. This repo publishes no private inputs, patches, runtime logs, or private acceptance evidence; the reproducible engineering evidence here is the separate synthetic example.
+
+项目方报告曾在明确授权的环境里完成私有 GitHub 固定版本读取与源码核验、Python／Node 测试、源码修改、回归测试、独立挑战和补丁交付。本地复核方报告独立应用或移植了补丁并复跑。这里不公开任何私有输入、补丁、运行日志或私有验收证据；可供公众复跑的是独立的合成示例。
+
+**Subagents / 子代理。** One supported Dot host was reported to use native GPT‑6.3 Astra with Persistent reasoning. This is an example configuration, not a requirement, guaranteed feature, or access/usage promise. Requested, agent-reported and runner-observed values are different; record them per invocation in [the execution record](execution-record.md), and use `UNKNOWN` when they cannot be seen. Labeling a mode does not prove task recovery.
+
+一套受支持的 Dot 环境被报告使用原生 GPT‑6.3 Astra 与 Persistent。这只是宿主配置样例，不是本项目的要求、通用保证或额度承诺。逐次区分请求值、自报和实际可见的运行配置；无法看见写 `UNKNOWN`。模式标签不证明中断恢复。
+
+## Not verified or enabled by this repository / 本仓库未验证或未启用
+
+- Reading a repository does not demonstrate write access; it does not demonstrate automatic return, GitHub event reception, direct shared-folder writes, or remote launch of a local agent. / GitHub 读取不证明可写，更不证明自动回传、事件接收、直写共享目录或远程启动本地 Agent。
+- An event is not a verified payload and a verified payload is not permission to apply a patch, run code, merge, or deploy. / 通知不等于收到了正确文件，收到并校验也不等于获准应用、执行、合并或部署。
+- The project is a collection of formats, documentation and optional local checks, not a live transport or executor. See the staged [transport plan](transports.md). / 本项目提供格式、文档、示例和可选本地校验，不是运行中的消息渠道或执行器。

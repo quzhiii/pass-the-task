@@ -2,75 +2,101 @@
 
 [English](README.md) · 简体中文
 
-**让云端 Dot 分工和复核，让本地 Agent 真跑。中间不用每次从头讲一遍。**
+**一个 Agent 修好问题，另一个拿同一版代码、补丁和测试，自己再跑一遍。**
 
-本地 Agent 说「测试都过了」，可它跑的是哪一版？Dot 看的是同一个文件，还是上次的结果？Pass the Task 用**一张任务单、一个固定版本、一份可核对的回执**解决交接问题。两边都能先发起，你确认权限；不用远控，也不用搭服务。
+**云端 ChatGPT Dot** 和**本地 Agent** 都能发起任务。谁来写代码、跑测试，谁来独立复核，看哪边有需要的工具、材料和你的授权。最后要不要采用，由你决定。
 
-[直接试](#不安装直接试) · [实测记录](docs/validation.md) · [技术路线图](docs/roadmap.zh-CN.md)
+两边交接的是**一张任务单、一份固定版本的输入、一份能核对的回执**。这里有 Markdown 模板、可选的 Skill 和离线样例。在两个对话间复制一段文字就能试。不用远控电脑，仓库也不提供 Agent 运行环境或写入权限。
 
-![Dot 负责协调与复核，人授权并转交，本地 Agent 负责执行。](docs/diagrams/handoff-strip.svg)
+[直接试](#不安装直接试) · [复跑补丁](examples/development-handoff/README.md) · [协作架构](docs/architecture.md) · [实测记录](docs/validation.md) · [技术路线图](docs/roadmap.zh-CN.md)
+
+![你授权并转交材料，云端 Dot 和本地 Agent 都能开发、测试、复核。](docs/diagrams/handoff-strip.svg)
 
 ## 不安装，直接试
 
-1. **请任意一边写交接单。** 复制这句：「给我一张可交给另一个 Agent 的任务单。写清要判断的问题、准确的输入版本、一个通过条件，以及它可以读什么；先不要改文件。」
-2. **把任务单和一份必要材料交给另一边。** 用聊天文字或附件就行。指定要它回：检查了什么、证据是什么、哪些没测。也可从[任务单](dot-local-agent-handoff/assets/task-card.md)或[复核请求](dot-local-agent-handoff/assets/review-request.md)模板开始。
-3. **拿带编号的回执回来。** 核对任务号、修订与尝试号，以及具体版本和结论。只看了日志，就写「复核了证据」，别写「又独立跑了一遍」。
+1. **从任意一边开始。** 把这个虚构的小例子发过去：
 
-## 看一次「旧回执被拒收」
+   ```text
+   CHAT / TASK-CHAT-001 / r01 / a01 / 输入 BOOK-v1
+   书店规定，一笔订单买满 3 本书就送一张书签。
+   已有两项测试通过：买 2 本没送，买 4 本送了。
+   请写一张复核请求，问另一个 Agent：这两项测试够不够验证规则？
+   保留上面的编号和实测现象，先别给答案。
+   只用这些文字，不运行命令，不改文件。
+   ```
 
-下载仓库后，在仓库根目录用 Python 3 运行，不用装依赖：
+2. **把请求转给另一边。** 加一句：「只读这段文字。回我原编号、现有证据能说明什么、最少还要测什么。不运行命令，不改文件。」
+3. **把回复带回来。** 核对任务号、修订、尝试号和输入。漏掉的是**正好买 3 本**，按规则应该送。到这一步，复核方找到了漏测项，还没跑过代码。
+
+换成自己的任务，可以直接用[任务单](dot-local-agent-handoff/assets/task-card.md)或[复核请求](dot-local-agent-handoff/assets/review-request.md)。交回[执行回执](dot-local-agent-handoff/assets/result-receipt.md)或[独立复核回执](dot-local-agent-handoff/assets/review-receipt.md)时，写明做了什么、哪项失败、哪些没测。
+
+## 把书店的例子跑一遍
+
+下载仓库，先看一下[脚本](examples/development-handoff/replay.py)，确认后在根目录运行。需要 Python 3.10+ 和 Git 2.32+：
+
+```bash
+python3 examples/development-handoff/replay.py
+```
+
+Windows 装有 Python 启动器时，可用 `py -3 examples/development-handoff/replay.py`。
+
+带着 bug 的代码也能通过原有两项测试。[补上新用例](examples/development-handoff/regression.patch)，**买 3 本的测试就失败了**；[应用修复补丁](examples/development-handoff/fix.patch)，再跑同一组测试就能通过。`STOP_BASE_MISMATCH` 也是预期结果：起始版本变了，旧补丁就得停。[整个演示](examples/development-handoff/README.md)在临时 Git 目录里运行，不调用真实 Agent，也不改你的项目。
+
+**为什么还要测 5 本？** 独立复核时发现，即使误改成「只有买 3 本或 4 本才送」，测 2、3、4 本也全都能过。加到 5 本才露馅。用 `python3 examples/development-handoff/replay.py --challenge` 就能看到这两套测试的差别。
+
+<details>
+<summary>回执上写着 PASS，却是上一次的，能识别吗？</summary>
 
 ```bash
 python3 dot-local-agent-handoff/scripts/validate.py examples/json/task.json examples/json/receipt-stale.json
 ```
 
-回执虽然写着 `PASS`，但是上一次的 `a01`，不是当前的 `a02`，所以被拒收。[跟正确回执对照试一次](dot-local-agent-handoff/references/structured-check.md)。程序只核对记录，不替人判断业务有没有通过。
+预期返回 `REJECTED`（退出码 2）：这次要的是 `a02`，收到的却是 `a01`。[换成匹配的回执试试](dot-local-agent-handoff/references/structured-check.md)。记录对得上，不代表结果真实，也不表示已经获准执行。
+
+</details>
 
 ## 三方各做什么
 
-**你**定目标和权限；**个人 Dot**拆任务、分配可用的原生子代理并汇总独立复核；**本地 Agent**在你授权的环境里真跑。复杂判断可在可用时选 GPT-6.3 Astra + Persistent，普通核对不必用同一配置。模型由运行端决定，实际配置看不到就记 `UNKNOWN`。见[执行记录](docs/execution-record.md)。
+![两条人工转交示例：本地发起、Dot 修复、本地复跑；或 Dot 发起、本地修复、Dot 复跑。](docs/diagrams/roles.svg)
 
-![人决定范围；Dot 规划复核；本地 Agent 执行并产出回执。](docs/diagrams/roles.svg)
+交接时可以标明这次要做什么。下面四种模式按需选用，写上名称不会自动获得权限。
+
+| 模式 | 应该交回什么 |
+| --- | --- |
+| `review` 复核 | 只读已有材料，说明哪些结论有证据、还缺什么。 |
+| `develop` 开发 | 在获准的工作区改代码，交回 Git 补丁、能复现问题的测试、修复前后的结果。 |
+| `execute` 执行 | 按授权运行指定检查或操作应用，记录环境、结果和失败项，不改源码。 |
+| `verify` 复验 | 另取同一版输入和候选补丁独立复跑，单独交回执。跑不了就写原因。 |
+
+代码用完整 Git 提交号，文件用 SHA-256 固定版本。一个工作区只留一个写入方。版本不对就停。读了开发者的测试日志，算**复核证据**，不算独立复跑。详见[开发交接协议](dot-local-agent-handoff/references/development-protocol.md)和[协作架构](docs/architecture.md)。
+
+## 哪些做过，哪些还没验证？
+
+- **人工双向交接做过。** Dot 通过只读 Drive 读回本地回执；反过来，本地发起请求后，人把 Dot 的判断带回本地核对。[看实测记录和边界](docs/validation.md)。
+- **据一项获授权的项目记录**，云端做过开发、测试、生成 Git 补丁和独立核验。原始材料未公开。这不证明文件能自动传送，也不能据此推断其他环境有同样的能力或权限。
+- **公开样例可以自己复跑。** 上面的书店例子验证的是这份合成代码的失败和修复，不验证自动派单、云端写回或真实业务系统。
 
 ## 怎么请 Dot 用原生子代理
 
-在**个人 Dot 对话**发下面这段即可。把附件和示例版本换成你的材料；不需要用本地 Skill 去调用云端模型。
+想听两份独立判断时，在**个人 Dot 对话**附上允许查看的任务单和证据，再发这段：
 
 ```text
-请只读复核我附上的任务单和回执，以任务单中的完整提交 SHA
-或文件哈希为固定版本。不要修改文件，也不要运行本机命令。
-
-如果当前支持，请用两位 Dot 原生子代理，均请求 GPT-6.3 Astra
-+ Persistent：A 独立找两个可能误判为通过的情况；
-B 独立核对版本和回执，看现有证据到底支持哪些结论。
-请先让两位分别判断，再由你汇总分歧、缺少的证据和最小补测。
-
-请记录每位是否实际运行、用的模型和推理模式。看不到就写
-UNKNOWN，不支持就告诉我。不要另开 Work 或 Codex 任务。
+只读核对附件里的任务单、固定版本和回执。不改文件，不运行命令。
+如果当前支持，请用两位 Dot 原生子代理，均请求 GPT-6.3 Astra + Persistent。
+A 找可能误判为通过的情况，B 独立核对版本和证据。
+两位先分别判断，再由你汇总分歧和缺少的测试。
+逐一记录是否实际运行、实际模型和模式；看不到写 UNKNOWN。
+不支持就说明，不要另开 Work 或 Codex 任务。
 ```
 
-![示例分工：原生子代理 A 找反例，B 只读核对证据，主 Dot 综合，人放行。](docs/diagrams/dot-review.svg)
+能用什么取决于当前环境。请求的配置不能当作实际运行记录。[分派规则](dot-local-agent-handoff/references/dot-delegation.md) · [逐次调用记录](docs/execution-record.md)。
 
-这是**可选分工方式**，不是已自动化的交接链路。模型和模式取决于宿主实际可用性；没运行便不能声称已使用。只有一次简单读回时不用额外分派。另见[Skill 分派规则](dot-local-agent-handoff/references/dot-delegation.md)。
+## 文件怎么传？
 
-## 两边都能发起
+先用私聊或附件。**收到补丁不等于获准应用补丁。** 真实回执、密钥、私有链接和完整日志请留在公开仓库之外。
 
-![Dot 先发或本地先发都已做过人工交接；人确认许可并转交，未启用自动派单。](docs/architecture.png)
+[路线图](docs/roadmap.zh-CN.md)分四步：人工转交（0）、限定收件与只读核对（1）、单独授权回传（2）、可选的本机执行（3）。即使本机能收件，也得另验 Dot 能否把文件投到指定位置。用[同步目录或私有仓库](docs/transports.md)前，两个方向分别试。
 
-**两条人工转交都已通过**：Dot 发起后能读回本地回执；本地发起后也能收到 Dot 的复核，经人转交并在本地核对。没有通过这两次测试验证模型、自动派单或 Dot 写 Drive。[看完整实测边界](docs/validation.md)。
+要复用时，把[整份 Skill 目录](dot-local-agent-handoff/)放进兼容的客户端，或直接把 [SKILL.md](dot-local-agent-handoff/SKILL.md) 当作说明。先用[合成任务](examples/TASK-DEMO-001-r01.md)或[反向请求](examples/REQUEST-DEMO-002-r01.md)试跑，记得换一组新标记。
 
-## 下一步：先省掉「写完了，帮我看一下」
-
-**先自动化通知和证据流转，保留人的授权。** 对代码任务，优先用一个已授权的私有仓库试：本地准备一个限定的 PR → 事件提醒 Dot → Dot 只读核对固定 SHA → 私聊给你回执。暂不自动评论、修改代码、合并或启动本机。Drive 可以继续当文件通道；当前只读连接没有已验证的文件事件触发。详见[技术路线图和验收条件](docs/roadmap.zh-CN.md)。
-
-## 文件放哪里？
-
-- **聊天或附件**：适合一次复核、一段文字、少量脱敏证据。
-- **同步目录**：适合大一些的回执或产物；Google Drive 已跑过，其他网盘需要分别验证本地写入和云端读回。
-- **私有 GitHub**：适合固定提交、PR 差异和项目记录。写权限、评论和事件触发分别验证。看[渠道说明](docs/transports.md)。
-
-要复用时，把[整份 Skill 目录](dot-local-agent-handoff/)搬到支持 Agent Skills 的客户端。可参考 [Codex Skills](https://learn.chatgpt.com/docs/build-skills)、[Qoder Skills](https://docs.qoder.com/extensions/skills)，或直接把 `SKILL.md` 当成说明发给 Agent。用[合成任务](examples/TASK-DEMO-001-r01.md)或[反向请求](examples/REQUEST-DEMO-002-r01.md)试跑，记得换探针值，别把仓库里的示例回执冒充实测。
-
-公开仓库只放方法和合成样例。不要上传真实回执、私有路径、密钥或完整运行日志。回执是证据，不是新增授权。
-
-[相关开源项目](docs/related-projects.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE) · [Agent Skills 格式](https://agentskills.io/specification) · [了解 ChatGPT Dots](https://learn.chatgpt.com/docs/dots)
+[相关项目](docs/related-projects.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE) · [Agent Skills 格式](https://agentskills.io/specification) · [了解 ChatGPT Dots](https://learn.chatgpt.com/docs/dots)

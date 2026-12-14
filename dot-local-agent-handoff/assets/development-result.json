@@ -1,0 +1,60 @@
+{
+  "schema_version": "dev-1",
+  "task_id": "TASK-TEMPLATE-001",
+  "revision": "r01",
+  "attempt": "a01",
+  "input_id": "SYNTH-REPLACE-ME",
+  "task_sha256": "dd46ce4775ed486c97f9d8d21794611f53fb3ef86c75dd0119d03dac1bffb831",
+  "status": "NOT_RUN",
+  "patches": [],
+  "tested_ref": null,
+  "final_tree": null,
+  "environment": "UNKNOWN",
+  "applicability": {
+    "status": "not_checked",
+    "base_commit": null,
+    "command": null,
+    "exit_code": null
+  },
+  "runs": [
+    {
+      "phase": "red",
+      "status": "NOT_RUN",
+      "command": null,
+      "exit_code": null,
+      "passed": null,
+      "failed": null,
+      "errors": null,
+      "skipped": null,
+      "note": "Template only. Name the failing assertion on the old behavior."
+    },
+    {
+      "phase": "green",
+      "status": "NOT_RUN",
+      "command": null,
+      "exit_code": null,
+      "passed": null,
+      "failed": null,
+      "errors": null,
+      "skipped": null,
+      "note": "Template only. Repeat the same check on the candidate."
+    },
+    {
+      "phase": "regression",
+      "status": "NOT_RUN",
+      "command": null,
+      "exit_code": null,
+      "passed": null,
+      "failed": null,
+      "errors": null,
+      "skipped": null,
+      "note": "Template only. Check unaffected behavior separately."
+    }
+  ],
+  "independent_review": {
+    "status": "NOT_RUN",
+    "source": null,
+    "version": null,
+    "sha256": null
+  }
+}

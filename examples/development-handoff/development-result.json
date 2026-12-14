@@ -1,0 +1,73 @@
+{
+  "schema_version": "dev-1",
+  "task_id": "TASK-BOOKSTORE-001",
+  "revision": "r01",
+  "attempt": "a01",
+  "input_id": "SYNTH-BOOKSTORE-R01",
+  "task_sha256": "d45768611a37bf943b1c6b598fa472977b23cf77108ae335de3b79ec6ca74c39",
+  "status": "PASS",
+  "patches": [
+    {
+      "path": "regression.patch",
+      "bytes": 527,
+      "sha256": "4809bcb879d38275c165f2ae4347b598cef150d82c87845e7bafa3fc226dd7af",
+      "role": "test"
+    },
+    {
+      "path": "fix.patch",
+      "bytes": 345,
+      "sha256": "859bf2cc6225e768854df752a4c5f9915d23b5ad495f0c1d0c532824dcacd87d",
+      "role": "product"
+    }
+  ],
+  "tested_ref": "51d6788cb15d175fee1e8a816569f9b5704fd065",
+  "final_tree": "536c67248f581664355d1ffb0f0428acc204b875",
+  "environment": "Linux x86_64; CPython 3.12.16; Git 2.56.1",
+  "applicability": {
+    "status": "clean",
+    "base_commit": "51d6788cb15d175fee1e8a816569f9b5704fd065",
+    "command": "git apply --check --index ../regression.patch ../fix.patch",
+    "exit_code": 0
+  },
+  "runs": [
+    {
+      "phase": "red",
+      "status": "FAIL",
+      "command": "python -E -S -B -m unittest -v test_bookstore test_boundary",
+      "exit_code": 1,
+      "passed": 3,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "note": "Test patch alone. test_three_books: AssertionError: False is not True : BOOKMARK_AT_THREE"
+    },
+    {
+      "phase": "green",
+      "status": "PASS",
+      "command": "python -E -S -B -m unittest -v test_bookstore test_boundary",
+      "exit_code": 0,
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "note": "Both patches. Same cases: 2, 3, 4 and 5 books."
+    },
+    {
+      "phase": "regression",
+      "status": "PASS",
+      "command": "python -E -S -B -m unittest -v test_bookstore",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "note": "Separate rerun of original 2- and 4-book checks; both already counted in green."
+    }
+  ],
+  "independent_review": {
+    "status": "NOT_RUN",
+    "source": null,
+    "version": null,
+    "sha256": null
+  }
+}

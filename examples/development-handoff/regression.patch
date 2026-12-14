@@ -1,0 +1,17 @@
+diff --git a/test_boundary.py b/test_boundary.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..474932451ff1b29ae5a9c87486fe05874838dc42
+--- /dev/null
++++ b/test_boundary.py
+@@ -0,0 +1,11 @@
++import unittest
++
++from bookstore import earns_bookmark
++
++
++class BoundaryTests(unittest.TestCase):
++    def test_three_books(self):
++        self.assertIs(earns_bookmark(3), True, "BOOKMARK_AT_THREE")
++
++    def test_five_books(self):
++        self.assertIs(earns_bookmark(5), True, "BOOKMARK_ABOVE_THRESHOLD")

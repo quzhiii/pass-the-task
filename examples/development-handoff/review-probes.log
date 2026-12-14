@@ -1,0 +1,135 @@
+Synthetic bookstore | author replay | Linux x86_64; CPython 3.12.16; Git 2.56.1
+No external platform or transport. <repo> replaces the temporary checkout.
+Child label 'python' means the interpreter running replay.py.
+
+started UTC: 2026-12-14T10:49:23+00:00
+$ python3 examples/development-handoff/replay.py --red-only --verbose
+$ git init -q --object-format=sha1 --initial-branch=main --template=
+exit = 0
+$ git config core.autocrlf false
+exit = 0
+$ git config core.filemode false
+exit = 0
+author/committer date: 2001-01-01T00:00:00+0000
+$ git add --chmod=-x -- bookstore.py test_bookstore.py
+exit = 0
+$ git commit -qm 'Seed bookstore promotion'
+exit = 0
+$ git rev-parse HEAD
+51d6788cb15d175fee1e8a816569f9b5704fd065
+exit = 0
+$ git rev-parse 'HEAD^{tree}'
+a3739e8c3e028694bed653377d999f014cebacb1
+exit = 0
+$ git status --porcelain
+exit = 0
+r01/a01 base: 51d6788cb15d175fee1e8a816569f9b5704fd065
+$ python -E -S -B -m unittest -v test_bookstore
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+exit = 0
+  LEGACY: 2/2 passed (exit 0)
+regression.patch 527 bytes; SHA-256: 4809bcb879d38275c165f2ae4347b598cef150d82c87845e7bafa3fc226dd7af
+$ git apply --check --index ../regression.patch
+exit = 0
+$ git apply --index ../regression.patch
+exit = 0
+$ python -E -S -B -m unittest -v test_bookstore test_boundary
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+test_five_books (test_boundary.BoundaryTests.test_five_books) ... ok
+test_three_books (test_boundary.BoundaryTests.test_three_books) ... FAIL
+
+======================================================================
+FAIL: test_three_books (test_boundary.BoundaryTests.test_three_books)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/test_boundary.py", line 8, in test_three_books
+    self.assertIs(earns_bookmark(3), True, "BOOKMARK_AT_THREE")
+AssertionError: False is not True : BOOKMARK_AT_THREE
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)
+exit = 1
+  RED: 3 passed, 1 failed at exactly 3 books (exit 1)
+  Expected failure reproduced without reading fix.patch.
+replay exit = 0
+
+started UTC: 2026-12-14T10:49:24+00:00
+$ python3 examples/development-handoff/replay.py --challenge --verbose
+$ git init -q --object-format=sha1 --initial-branch=main --template=
+exit = 0
+$ git config core.autocrlf false
+exit = 0
+$ git config core.filemode false
+exit = 0
+author/committer date: 2001-01-01T00:00:00+0000
+$ git add --chmod=-x -- bookstore.py test_bookstore.py
+exit = 0
+$ git commit -qm 'Seed bookstore promotion'
+exit = 0
+$ git rev-parse HEAD
+51d6788cb15d175fee1e8a816569f9b5704fd065
+exit = 0
+$ git rev-parse 'HEAD^{tree}'
+a3739e8c3e028694bed653377d999f014cebacb1
+exit = 0
+$ git status --porcelain
+exit = 0
+regression.patch 527 bytes; SHA-256: 4809bcb879d38275c165f2ae4347b598cef150d82c87845e7bafa3fc226dd7af
+$ git apply --check --index ../regression.patch
+exit = 0
+$ git apply --index ../regression.patch
+exit = 0
+Counterexample only: return 3 <= book_count <= 4
+$ git diff -- bookstore.py
+diff --git a/bookstore.py b/bookstore.py
+index 1e4d427..6c63e1d 100644
+--- a/bookstore.py
++++ b/bookstore.py
+@@ -1,3 +1,3 @@
+ def earns_bookmark(book_count):
+     """A basket with at least three books earns one bookmark."""
+-    return book_count > 3
++    return 3 <= book_count <= 4
+exit = 0
+$ python -E -S -B -m unittest -v test_bookstore test_boundary.BoundaryTests.test_three_books
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+test_three_books (test_boundary.BoundaryTests.test_three_books) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+exit = 0
+  DRAFT: 3/3 passed (exit 0)
+$ python -E -S -B -m unittest -v test_bookstore test_boundary
+test_four_books (test_bookstore.BookmarkTests.test_four_books) ... ok
+test_two_books (test_bookstore.BookmarkTests.test_two_books) ... ok
+test_five_books (test_boundary.BoundaryTests.test_five_books) ... FAIL
+test_three_books (test_boundary.BoundaryTests.test_three_books) ... ok
+
+======================================================================
+FAIL: test_five_books (test_boundary.BoundaryTests.test_five_books)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/test_boundary.py", line 11, in test_five_books
+    self.assertIs(earns_bookmark(5), True, "BOOKMARK_ABOVE_THRESHOLD")
+AssertionError: False is not True : BOOKMARK_ABOVE_THRESHOLD
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)
+exit = 1
+  CHALLENGE: 3 passed, 1 failed at exactly 5 books (exit 1)
+  Adding the 5-book check exposed the false pass.
+replay exit = 0

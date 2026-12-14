@@ -1,22 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" width="1000" height="390" role="img" aria-labelledby="title desc">
-<title id="title">Human, Dot and local agent: role architecture</title>
-<desc id="desc">The person approves scope. Dot coordinates and reviews. The local agent executes in its authorized environment. Both pass a numbered task, a pinned input, and a receipt.</desc>
-<rect x="1" y="1" width="998" height="388" rx="20" fill="#F2F6FB" stroke="#CAD8E7"/>
-<g fill="none" stroke="#526F8B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M411 110 230 160l6-9m-6 9 11 3M589 110 770 160l-11 3m11-3-6-9" stroke-dasharray="5 5"/>
-<path d="M228 265v37h272M772 265v37H500v10"/>
-<path d="M388 222h224l-8-6m8 6-8 6M612 236H388l8-6m-8 6 8 6"/>
-</g>
-<g font-family="system-ui, 'Noto Sans CJK SC', sans-serif" text-anchor="middle" fill="#214260">
-<rect x="355" y="26" width="290" height="80" rx="13" fill="#E3EAF3" stroke="#9AB0C7"/>
-<text x="500" y="57" font-size="23" font-weight="700">人 / Human</text>
-<text x="500" y="85" font-size="16">定目标 · 授权 · 验收</text>
-<rect x="75" y="164" width="306" height="100" rx="13" fill="#E3EEF9" stroke="#9CB7D2"/>
-<text x="228" y="200" font-size="25" font-weight="700">ChatGPT Dot</text><text x="228" y="232" font-size="17">规划 · 分工 · 复核</text>
-<rect x="619" y="164" width="306" height="100" rx="13" fill="#E1F2E9" stroke="#9ABEB1"/>
-<text x="772" y="200" font-size="23" font-weight="700" fill="#21564E">本地 Agent / Local agent</text><text x="772" y="232" font-size="17" fill="#21564E">本机文件 · 实际运行 · 回执</text>
-<text x="500" y="203" font-size="17">人确认并转交</text>
-<rect x="168" y="316" width="664" height="48" rx="10" fill="#E9EFF6" stroke="#A4BACF"/>
-<text x="500" y="347" font-size="19" font-weight="650">任务号 · 固定版本 · 回执 / Task ID · pinned input · receipt</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="382" viewBox="0 0 900 382" role="img" aria-labelledby="title desc">
+  <title id="title">Two example routes, with a person authorizing and relaying the work</title>
+  <desc id="desc">A local agent can pin the input, have Dot return a tested patch, and replay it locally. Dot can also pin the input, have the local agent build and test, and replay the patch in an authorized cloud workspace. 两种示例由人授权转交，非自动派单。</desc>
+  <rect x="1" y="1" width="898" height="380" rx="20" fill="#f4f8fc" stroke="#cbdbe8"/>
+  <g font-family="system-ui, 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" text-anchor="middle">
+    <text x="450" y="40" font-size="21" font-weight="700" fill="#243d59">Example routes · 人工转交示例</text>
+    <g fill="#ffffff" stroke="#becfdf">
+      <rect x="24" y="62" width="242" height="114" rx="12"/>
+      <rect x="634" y="62" width="242" height="114" rx="12"/>
+      <rect x="329" y="193" width="242" height="114" rx="12"/>
+    </g>
+    <g fill="#def4ec" stroke="#91c8bd">
+      <rect x="329" y="62" width="242" height="114" rx="12"/>
+      <rect x="24" y="193" width="242" height="114" rx="12"/>
+      <rect x="634" y="193" width="242" height="114" rx="12"/>
+    </g>
+    <g stroke="#436781" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M278 119h39l-8-8m8 8-8 8M583 119h39l-8-8m8 8-8 8"/>
+      <path d="M278 250h39l-8-8m8 8-8 8M583 250h39l-8-8m8 8-8 8"/>
+    </g>
+    <g font-size="22" font-weight="700">
+      <g fill="#224566">
+        <text x="145" y="96">Local · 本地</text>
+        <text x="755" y="96">Local · 本地</text>
+        <text x="450" y="227">Local · 本地</text>
+      </g>
+      <g fill="#15554c">
+        <text x="450" y="96">Dot · 云端</text>
+        <text x="145" y="227">Dot · 云端</text>
+        <text x="755" y="227">Dot · 云端</text>
+      </g>
+    </g>
+    <g fill="#243d59" font-size="19">
+      <text x="145" y="129">Pin the input</text>
+      <text x="450" y="129">Patch and test</text>
+      <text x="755" y="129">Rerun independently</text>
+      <text x="145" y="260">Pin the input</text>
+      <text x="450" y="260">Patch and test</text>
+      <text x="755" y="260">Rerun independently</text>
+      <g xml:lang="zh-CN">
+        <text x="145" y="157">提出问题，固定版本</text>
+        <text x="450" y="157">修复，交回补丁和测试</text>
+        <text x="755" y="157">另取干净副本复跑</text>
+        <text x="145" y="288">提出问题，固定版本</text>
+        <text x="450" y="288">修复，交回补丁和测试</text>
+        <text x="755" y="288">另取干净副本复跑</text>
+      </g>
+    </g>
+    <text x="450" y="353" font-size="19" fill="#294966">You approve the scope and decide what to accept · 你授权并验收</text>
+  </g>
 </svg>

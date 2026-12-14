@@ -1,6 +1,6 @@
 ---
 name: dot-local-agent-handoff
-description: Prepare and review human-approved task cards, local-agent review requests, and result receipts between ChatGPT Dot and local agents. Use for bidirectional handoffs, pinned revisions, and independent reviews, not for automatic dispatch or permission changes.
+description: Prepare and review human-approved task cards, local-agent review requests, and result receipts between ChatGPT Dot and local agents. Use for two-way handoffs, versioned patch handoffs, and independent reviews. Does not dispatch agents or grant access.
 ---
 
 # Dot 与本地 Agent 交接
@@ -11,10 +11,10 @@ description: Prepare and review human-approved task cards, local-agent review re
 
 - **协调**：用 [任务单](assets/task-card.md) 先写目标、项目、版本、允许的动作、失败条件和证据。未获用户许可时，只把任务单交给用户，不向外发送或写入同步盘。
 - **本地发起复核**：用 [复核请求](assets/review-request.md) 记录现象、固定输入、要对方判断的问题、可用证据与建议边界。交给用户确认并转发；不要把请求文件视作授权，也不要自行唤起另一个会话。
-- **执行**：核对当前工作区、实际来源和版本，按已授权的动作完成任务。默认只读；需要编辑时，一个工作区一个写入者。用 [回执](assets/result-receipt.md) 明确记录命令/实际界面、环境、失败和未测项。
+- **执行或开发**：云端和本地都可以成为执行方，前提是实际环境支持且当前用户授权。核对工作区、来源与版本。默认只读；编辑时一个隔离工作区一个写入者。用 [回执](assets/result-receipt.md) 记录实际命令或界面、环境、失败和未测项。交付代码时，读 [补丁交接](references/development-handoff.md)。
 - **复核**：把任务单与回执并读，先核对项目、完整任务号（含 TASK- 前缀）、修订、尝试号和来源，再核对判定。独立复跑必须实际运行；只读回执叫证据复核，不叫复跑。用[独立复核回执](assets/review-receipt.md)交付支持的结论、不通过、未验证和最小补测。
 
-人可用聊天和附件转交；共享目录或私有 GitHub 仅在分别确认了对象、读写权限和此次动作后使用。复核方无写权限时，在原聊天交回结论，不更改共享设置。
+执行地点和交接渠道分别确认。聊天、附件无需接通对方的电脑；共享目录或私有 GitHub 仅在确认接收范围、读写权限和此次动作后使用。无写权限时，在原聊天交回文件或结论，并标明若要入库需人工转录。文件出现、事件通知或哈希匹配都不构成执行、写入或启动另一位 Agent 的授权。
 
 若用户明确要求 Dot 原生子代理，且当前角色确实是具有该能力的 Dot，读 [Dot 分派规则](references/dot-delegation.md)。本地 Agent 只交接请求，不代替用户或 Dot 启动子代理。不把请求配置当作实际配置。
 

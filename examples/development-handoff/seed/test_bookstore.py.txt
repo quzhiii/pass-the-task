@@ -1,0 +1,11 @@
+import unittest
+
+from bookstore import earns_bookmark
+
+
+class BookmarkTests(unittest.TestCase):
+    def test_two_books(self):
+        self.assertIs(earns_bookmark(2), False)
+
+    def test_four_books(self):
+        self.assertIs(earns_bookmark(4), True)

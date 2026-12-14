@@ -2,78 +2,102 @@
 
 English · [简体中文](README.zh-CN.md)
 
-**Let your Dot plan and review. Let your local agent run the test. Stop re-explaining the job in every chat.**
+**One agent fixes the bug. The other gets the exact version, patch and test needed to check the fix.**
 
-Your local agent says “tests pass.” Did Dot review the same files, or yesterday’s output? Pass the Task gives both sides **one task card, one pinned input, and one checkable receipt**. Either side can initiate; you approve the scope. No remote desktop access or service to install.
+Either **ChatGPT Dot in the cloud** or **a local agent** can start the task, write code, run tests or independently review the other’s work. Choose by available tools, access and your approval. You decide what to keep.
 
-[Try in chat](#try-it-without-installing) · [What passed](docs/validation.md) · [Roadmap](docs/roadmap.md)
+Pass **a task card, a pinned input and a checkable receipt** between chats. This repo provides Markdown templates, an optional Skill and offline examples. It supplies no agent runtime, remote control or write permissions.
 
-![Dot coordinates and reviews, a person approves and relays, and a local agent executes.](docs/diagrams/handoff-strip.svg)
+[Try in chat](#try-it-without-installing) · [Replay a patch](examples/development-handoff/README.md) · [Architecture](docs/architecture.md) · [Evidence](docs/validation.md) · [Roadmap](docs/roadmap.md)
+
+![You authorize and relay the work. Cloud Dot and the local agent can each develop, test and review.](docs/diagrams/handoff-strip.svg)
 
 ## Try it without installing
 
-1. **Ask either side for a task card.** “Write a handoff for a second agent. Name the question, exact input version, one pass/fail check, and what it may read. Don’t modify anything yet.” Or use the [task card](dot-local-agent-handoff/assets/task-card.md) or [review request](dot-local-agent-handoff/assets/review-request.md).
-2. **Give the other side only what it needs.** Paste the card and attach the relevant file or a redacted sample. Ask what was checked, what evidence supports the result, and what did not run.
-3. **Check the receipt against the card.** Match the task ID, revision, attempt, and input. A log review does not count as a second test run.
+1. **Start on either side.** Paste this synthetic example:
 
-## Try the wrong-receipt demo
+   ```text
+   CHAT / TASK-CHAT-001 / r01 / a01 / input BOOK-v1
+   A bookstore gives a free bookmark for an order of at least 3 books.
+   Two tests passed: 2 books got no bookmark; 4 books got one.
+   Write a review request asking whether those tests establish the rule.
+   Keep the identifiers and observations. Don't answer the question yet.
+   Use only this text. Don't run commands or change files.
+   ```
 
-From a downloaded copy, run this with Python 3 (no dependencies):
+2. **Pass the request to the other agent.** Add: “Review this text only. Return the identifiers, what the evidence shows and the smallest missing test. Don’t run commands or change files.”
+3. **Bring the reply back.** Check it against the same task, revision, attempt and input. Look for **exactly 3 books**: the customer should get a bookmark. Identifying that gap is a review, not a test run.
+
+For your own task, start with a [task card](dot-local-agent-handoff/assets/task-card.md) or [review request](dot-local-agent-handoff/assets/review-request.md). Return a [result receipt](dot-local-agent-handoff/assets/result-receipt.md) or [independent review](dot-local-agent-handoff/assets/review-receipt.md) that says what ran, what failed and what remains untested.
+
+## Run the bookstore example
+
+Inspect [the script](examples/development-handoff/replay.py) first. From the repository root, with Python 3.10+ and Git 2.32+:
+
+```bash
+python3 examples/development-handoff/replay.py
+```
+
+On Windows, use `py -3 examples/development-handoff/replay.py` if you have the Python launcher.
+
+Both original tests pass on the buggy code. Add [the new tests](examples/development-handoff/regression.patch) and **the test for exactly 3 books fails**. Apply [the patch](examples/development-handoff/fix.patch) and the same tests pass. The [replay](examples/development-handoff/README.md) also expects `STOP_BASE_MISMATCH`: the old patch must stop when the starting version changes. It uses temporary Git workspaces, not a live agent or your project.
+
+**Why test 5 books too?** An independent reviewer tried a deliberately wrong fix: give bookmarks *only* for 3 or 4 books. It passed every check at 2, 3 and 4. Try `python3 examples/development-handoff/replay.py --challenge` to see which test catches it.
+
+<details>
+<summary>What if the receipt says PASS but belongs to an older attempt?</summary>
 
 ```bash
 python3 dot-local-agent-handoff/scripts/validate.py examples/json/task.json examples/json/receipt-stale.json
 ```
 
-It rejects a receipt marked `PASS` because it belongs to attempt `a01`, not `a02`. [Compare with the matching example](dot-local-agent-handoff/references/structured-check.md). This checks record identity, not whether the work really passed.
+Expect `REJECTED` (exit 2): the card expects `a02`, the receipt says `a01`. [Compare the matching receipt](dot-local-agent-handoff/references/structured-check.md). A match checks the records, not the truth of the result or permission to act.
+
+</details>
 
 ## Who does what?
 
-**You** decide the goal and scope. **Your personal Dot** breaks up the work, can assign native subagents when available, and reconciles independent checks. **The local agent** runs the actual test in the authorized environment. Choose GPT-6.3 Astra + Persistent for difficult judgments only where available. The runner sets the model; use `UNKNOWN` when it does not expose the actual configuration. See the [execution record](docs/execution-record.md).
+![Example routes with human approval: local request, Dot patch, local rerun; or Dot request, local patch, Dot rerun.](docs/diagrams/roles.svg)
 
-![The human sets scope, Dot plans and reviews, and the local agent executes and leaves a receipt.](docs/diagrams/roles.svg)
+You can label a handoff with one of four modes. The label describes the work and grants no permissions.
+
+| Mode | What comes back |
+| --- | --- |
+| `review` | A read-only assessment of the evidence and any missing check. |
+| `develop` | A Git patch, the test that exposed the bug and before/after results from an authorized workspace. |
+| `execute` | The result of an approved check or application step, including the environment and any failures. No source edits. |
+| `verify` | A separate rerun on the pinned input and candidate, with its own receipt. If it couldn’t run, say so. |
+
+Pin the full Git commit for code or the SHA-256 for a file. Use one writer per workspace. If the version differs, stop. Reading the author’s test log is **review**, not an independent rerun. See the [development protocol](dot-local-agent-handoff/references/development-protocol.md) and [worked routes](docs/architecture.md).
+
+## What has actually run?
+
+- **Manual handoffs, both directions.** Dot read a local receipt through read-only Drive. In the reverse trial, a person relayed Dot’s assessment back for a local check. [Pilot evidence and limits](docs/validation.md).
+- **Reported in one authorized setup:** cloud development, tests, a Git patch and independent checks. The underlying records are private. This doesn’t establish automatic transfer or capabilities on another host.
+- **Public replay.** You can reproduce the synthetic failure and fix above. This tests the example, not agent dispatch, cloud writes or a live production system.
 
 ## Ask Dot for native subagents
 
-Send this in your **personal Dot conversation**, with the task card and receipt attached. Replace the example with your own authorized input and pinned version.
+For a second opinion, send this in your **personal Dot conversation** with the approved card and evidence:
 
 ```text
-Review the attached task card and receipt using the full commit SHA or
-file hash on the card as the pinned input. Read only. Do not edit files
-or run commands on my computer.
-
-If available, use two Dot-native subagents, both requesting GPT-6.3 Astra
-+ Persistent. A independently proposes two ways to get a false pass.
-B independently checks the version and what the receipt actually supports.
-Keep their initial reviews separate, then summarize disagreements, missing
-evidence, and the smallest follow-up check.
-
-Report whether each invocation ran and its actual model and reasoning mode.
-Use UNKNOWN if not visible; tell me if unavailable. Do not open a separate
-Work or Codex task.
+Review the attached card and receipt against the pinned input.
+Read only. Don't change files or run commands.
+If available, request GPT-6.3 Astra + Persistent for two Dot-native
+subagents. A: look for a false pass. B: check the version and evidence.
+Have them assess separately, then summarize disagreements and missing tests.
+Report whether each ran, and the actual model and mode (UNKNOWN if hidden).
+If unavailable, say so. Don't open a separate Work or Codex task.
 ```
 
-![Optional review pattern: native subagent A considers failure cases; B checks evidence; Dot combines the findings and the human decides.](docs/diagrams/dot-review.svg)
+The host controls availability. A request doesn’t establish which model ran. [Delegation rules](dot-local-agent-handoff/references/dot-delegation.md) · [Per-invocation record](docs/execution-record.md).
 
-This is an **optional delegation pattern**, not an automated handoff. Availability depends on the host. A requested model is not proof it ran. Skip delegation for a simple readback. See the [Skill delegation rules](dot-local-agent-handoff/references/dot-delegation.md).
+## How should the files travel?
 
-## Either side can start
+Start with a private chat or attachment. **Receiving a patch doesn’t authorize applying it.** Keep real receipts, credentials, private links and full logs out of this public repository.
 
-![Both handoff directions have been tested with a person relaying the request or reply; automated dispatch is not enabled.](docs/architecture.png)
+The [roadmap](docs/roadmap.md) separates manual transfer (0), limited intake and read-only checks (1), authorized return delivery (2) and optional local actions (3). To skip the manual download, first verify that Dot can deliver to an approved [shared folder or private repository](docs/transports.md) and the local side can read back the same file.
 
-**Both human-mediated directions passed.** Dot read a local receipt, and a local agent independently checked a Dot review that a person relayed back. Neither run validated automatic dispatch, direct Dot writes to Drive, or a particular model. [See the evidence boundaries](docs/validation.md).
+For reuse, copy the [entire Skill folder](dot-local-agent-handoff/) into a compatible host, or share [SKILL.md](dot-local-agent-handoff/SKILL.md) as instructions. Try a [sample task](examples/TASK-DEMO-001-r01.md) or [reverse request](examples/REQUEST-DEMO-002-r01.md) with a fresh marker.
 
-## Next: stop forwarding “it’s ready, please take a look”
-
-**Automate notification and evidence transfer before automating authorization.** For code, start with one authorized private repo: the local side prepares a designated PR → an event alerts Dot → Dot reads the pinned SHA → you get a private receipt. No automatic comments, edits, merges, or local startup. Drive can still carry files, but a native file-change trigger was not verified for the read-only connection used in the pilot. Read the [roadmap and acceptance checks](docs/roadmap.md).
-
-## Where should the files go?
-
-- **Chat or attachments** for a one-off review, a paragraph, or a small sample.
-- **A sync folder** for receipts and larger artifacts. Drive readback is tested; verify local write and cloud read separately for another provider.
-- **Private GitHub** for pinned commits, PR diffs, and project history. Check writes, comments, and triggers separately. See [handoff channels](docs/transports.md).
-
-To reuse the workflow, copy the [entire Skill folder](dot-local-agent-handoff/) into a compatible host. See [Codex Skills](https://learn.chatgpt.com/docs/build-skills) and [Qoder Skills](https://docs.qoder.com/extensions/skills), or give the agent `SKILL.md` as instructions. Start with a [synthetic task](examples/TASK-DEMO-001-r01.md) or [reverse request](examples/REQUEST-DEMO-002-r01.md). Pick a fresh marker; the example receipt is not a test result.
-
-Keep real project receipts, private links, credentials, and full logs out of the public repository. A receipt is evidence, not new permission.
-
-[Related projects](docs/related-projects.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE) · [Agent Skills specification](https://agentskills.io/specification) · [About ChatGPT Dots](https://learn.chatgpt.com/docs/dots)
+[Related projects](docs/related-projects.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE) · [Agent Skills](https://agentskills.io/specification) · [About ChatGPT Dots](https://learn.chatgpt.com/docs/dots)

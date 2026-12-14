@@ -1,0 +1,3 @@
+def earns_bookmark(book_count):
+    """A basket with at least three books earns one bookmark."""
+    return book_count > 3

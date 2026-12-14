@@ -1,0 +1,9 @@
+# The public fixture and development manifests use fixed bytes on Windows too.
+examples/development-handoff/** text eol=lf
+**/development-task.json text eol=lf
+**/development-result.json text eol=lf
+
+# Git patch payloads are artifacts, not text to normalize. The one trailing
+# context space on a blank diff line is part of the patch format.
+*.patch -text
+examples/development-handoff/*.patch whitespace=-blank-at-eol

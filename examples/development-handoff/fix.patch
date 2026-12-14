@@ -1,0 +1,9 @@
+diff --git a/bookstore.py b/bookstore.py
+index 1e4d427d354d514dd461015185c0ce153c798a42..2ff0d22350b38291339478cee7059579fc066cce 100644
+--- a/bookstore.py
++++ b/bookstore.py
+@@ -1,3 +1,3 @@
+ def earns_bookmark(book_count):
+     """A basket with at least three books earns one bookmark."""
+-    return book_count > 3
++    return book_count >= 3

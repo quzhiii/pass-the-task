@@ -1,0 +1,11 @@
+{
+  "schema_version": "dev-1",
+  "task_id": "TASK-BOOKSTORE-001",
+  "revision": "r01",
+  "attempt": "a01",
+  "input_id": "SYNTH-BOOKSTORE-R01",
+  "repository": "synthetic:bookstore",
+  "base_commit": "51d6788cb15d175fee1e8a816569f9b5704fd065",
+  "base_tree": "a3739e8c3e028694bed653377d999f014cebacb1",
+  "dependencies": []
+}

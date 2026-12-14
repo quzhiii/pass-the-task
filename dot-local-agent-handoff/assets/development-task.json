@@ -1,0 +1,11 @@
+{
+  "schema_version": "dev-1",
+  "task_id": "TASK-TEMPLATE-001",
+  "revision": "r01",
+  "attempt": "a01",
+  "input_id": "SYNTH-REPLACE-ME",
+  "repository": "synthetic:replace-before-use",
+  "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "base_tree": null,
+  "dependencies": []
+}

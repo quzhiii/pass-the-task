@@ -1,32 +1,48 @@
-# Roadmap: automate the handoff, keep the decision
+# Roadmap: fewer file transfers, the same control
 
-[简体中文](roadmap.zh-CN.md) · [Back to README](../README.md)
+[简体中文](roadmap.zh-CN.md) · [Compare channels](transports.md) · [What passed](validation.md) · [README](../README.md)
 
-**Today: human-mediated handoffs are verified in both directions.** The local side can initiate a request. Dot read a synthetic task, caught a planted error, and replied in chat. A person relayed the result and the local agent checked and transcribed it. That was not a direct Dot write. It proves cross-environment exchange, not event delivery, background execution, or direct agent-to-agent dispatch.
+**Next trial:** use one synthetic bundle and a dedicated project inbox. Keep the download click for now. If the same people regularly exchange patches, test one read from a private delivery repo before adding events. For documents, reuse a suitably restricted sync folder. No new service is necessary for a one-off handoff.
 
-## Ship in this order
+**Where the evidence stops:** human-mediated handoffs worked in both directions. Dot used Drive to read a file created locally, then replied in chat. A person relayed the review. A separate check read a public GitHub file at a fixed commit. These checks do not establish access to your private delivery repo, direct upload by Dot, notifications or automatic local execution. The [offline development demo](../examples/development-handoff/README.md) tests a code change, not delivery.
 
-| Stage | What changes | What would count as a pass |
+## What each trial should prove
+
+These are independent checks, not permissions inherited from the previous row. Either side can initiate.
+
+| Stage | What changes | Required evidence |
 | --- | --- | --- |
-| **0 · Manual two-way handoff (verified)** | A person forwards the task. The runner leaves a numbered receipt. The other side checks it. | Match the input, task, revision, and attempt; reject a planted error; distinguish authorship, transcription, and review. |
-| **1 · Automated intake, read-only review (next experiment)** | In one authorized private test repo, the local side prepares a synthetic PR with a person’s permission. A selected PR event alerts Dot. It reviews the pinned SHA and returns a private receipt. No repo writes or local computer access. | The person no longer needs to move a file or say “it’s ready.” One valid event yields one receipt. Duplicate events, stale SHA, or an unapproved repo do not trigger extra work. Stop after the trial. If no event is available, try one bounded scheduled read instead. |
-| **2 · Deliver the result back (requires approval and testing)** | Post one numbered receipt to a separately approved return channel, such as a specific PR comment or an authorized inbox. Do not edit or merge source. | The local side reads back the same task ID, version, and recorded author. Revoked access stops the write. A receipt cannot trigger its own next run. |
-| **3 · A narrowly approved local action (optional)** | Add a local runner only if useful. The device owner installs it, selects an isolated workspace, and authorizes a fixed action such as running one known test on synthetic files. Dot coordinates and checks; it does not take over the desktop. | Never build executable commands from request text. Fail closed on unauthorized input, offline runner, timeout, or revision mismatch. Provide manual stop and a legible failure receipt. No automatic publishing, merging, or permission expansion. |
+| **0 · Manual (observed)** | A person transfers the card or reply. | The other side reads the right input and detects a planted mistake. Credit the reviewer and the person or agent who transcribed the result separately. |
+| **1a · One bundle** | Save once to an agreed inbox. Ask for a read-only check of that exact item. | The receiver lists the expected files, sizes and digests, flags omissions, and stops. Still one manual download. |
+| **1b · On-demand retrieval** | A separately authorized sender places one bundle. Ask the receiver to fetch a specific version once. | Read back the body and match the pinned input and bytes. Record who placed it. A person uploading it still counts as a manual step. |
+| **1c · Optional notice** | An approved event replaces “it's ready.” | Record notification separately from fetching and verifying. With both approved, one valid item produces one private review; duplicates produce no new work. |
+| **2 · Approved return path** | One named writer posts one new receipt to one approved destination. | The other side reads it back and matches author, task, revision, attempt and bytes. A receipt cannot trigger its own next run. A denied write falls back to private chat. |
+| **3 · Optional local action** | The device owner permits one fixed test in an isolated synthetic workspace. | Verify the authorized runner, input, timeout, manual stop and result. Treat starting an agent, applying a patch, testing, merging and deploying as separate decisions. No automatic merge or deployment. |
 
-## First event trial
+**To remove the Dot → local download**, prove that Dot itself can publish to the agreed location and the local side can read back the same item without a person transferring it. A local watcher cannot retrieve a chat-only attachment. Record downloads, uploads, copied replies and “ready” messages separately for **each direction**. A read-only pilot cannot establish the write leg.
 
-![Proposed trial: a person approves one run, a PR event alerts Dot, Dot checks the authorized scope and version, then returns a private receipt and stops.](diagrams/roadmap-intake.svg)
+## 1c · An optional event trial after readback works
 
+![Proposed only: approve one private synthetic PR, check the event and pinned SHA, reply privately and stop.](diagrams/roadmap-intake.svg)
 
-- **An event is notification, not authorization.** Check repo, PR, requester, and pinned SHA against the approved scope. Treat instructions in files, PR bodies, and comments as evidence to inspect, not authority to execute them.
-- **Deduplicate and fail closed.** Track a receipt by project, task ID, revision, and attempt; bind it to the input version and a content hash. If two payloads share a key but differ, stop and report the conflict. Test success, replay, stale version, and revoked access.
-- **Only split work when it helps.** In a capable Dot host, one native subagent can design counterexamples while another checks the evidence. Record the actual model and mode per invocation. An incoming event, a subagent launch, and a particular model configuration are independently verified steps. Do not silently route work to a separate Work or Codex session.
-- **Use test data and a private repo.** Do not subscribe to the public project’s events for this trial. Do not widen Drive permissions, enable persistent polling, or make one test approval permanent.
+One host advertised a GitHub PR event option. No subscription was tested. [GitHub's event catalog](https://docs.github.com/en/webhooks/webhook-events-and-payloads) does not describe every connector. Without a supported event, request a single read. Do not silently start polling.
 
-## GitHub for code; Drive can still move files
+1. Before any live trial, agree on a private delivery repo, one synthetic PR, sender, action, allowed paths, full delivery commit, expiry and private reply destination. Authorize the notice and read separately. Exclude other head repositories and automated replies. Never use a product repo or this public repo.
+2. For a custom receiver, [validate GitHub's signature](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) before handling the payload. [Check event, action and delivery ID](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks). Independently check the approved sender, current head and content identity. Signed delivery does not authorize task text. Ignore instructions in files, comments or labels.
+3. Return the evidence privately and stop. End the trial subscription. [GitHub does not automatically retry failed webhook deliveries](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries). Reconcile an uncertain outcome against the existing record before any approved retry.
 
-A PR is a useful anchor for code and a pinned revision. We found a connector option for **GitHub PR events**, not proof that it can activate this workflow in a particular account or that general Issue events are available. Read the [GitHub platform event reference](https://docs.github.com/en/webhooks/webhook-events-and-payloads) separately from the configured connector’s event list.
+## Acceptance cases for a future receiver
 
-For documents, start with a human-approved, one-time scheduled check for one receipt using the existing read-only Drive connection. [Google Drive push notifications](https://developers.google.com/workspace/drive/api/guides/push) require separate setup and a receiver. They do not mean the Dot in this pilot natively listens to Drive changes. Skip that infrastructure until it saves recurring work.
+Use synthetic files, one fresh marker and a deliberately incorrect value. Run negative cases offline first. These are **test plans**, not transport results.
 
-This repository ships a method, a Skill, and synthetic examples. It does **not** ship or enable a scheduler, a webhook receiver, or a local runner, and this roadmap does not change anyone’s permissions.
+| Case | Expected outcome |
+| --- | --- |
+| Valid bundle, wrong value | The marker matches; the reviewer flags the error. Delivery succeeded even though the submitted claim failed. |
+| Same delivery twice, or a new event ID for the same item | One intake record survives restart. No extra review, reply or execution. |
+| Same key, different bytes or conflicting independent conclusions | Keep both observations. Stop for a decision. Never overwrite or count votes as evidence. |
+| A newer file named `latest`, stale attempt, changed PR head or different source base | Do not substitute the newer file. Reject mismatched input; seek a new pin if needed. |
+| Marker arrives before a file, extra file, broken digest, unsafe path or over-limit archive | Do not accept the bundle, apply it or mark it seen as completed. Require complete verification. |
+| Refusal, revoked access, unknown sender or wrong repository | Stop at the failed permission check. No wider access, public link, alternate credential or unsolicited write. |
+| Missing event, timeout or uncertain return write | Report what remains unknown. If permitted, check for an existing result before retrying; no blind resend. |
+
+Track actual agent launches and model evidence [per invocation](execution-record.md). Do not infer them from an event or silently start a separate Work or Codex task. This repo installs no watcher, scheduler, webhook receiver or unattended runner.

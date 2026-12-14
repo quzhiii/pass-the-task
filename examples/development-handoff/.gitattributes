@@ -1,0 +1,3 @@
+# The fixture commits, JSON receipts, and patch digests are byte-sensitive.
+* text eol=lf
+*.patch -text
