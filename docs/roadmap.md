@@ -2,6 +2,8 @@
 
 [简体中文](roadmap.zh-CN.md) · [Compare channels](transports.md) · [What passed](validation.md) · [README](../README.md)
 
+![Manual relay observed; validate intake, return delivery, and optional local actions in separate stages.](diagrams/transport-roadmap.svg)
+
 **Next trial:** use one synthetic bundle and a dedicated project inbox. Keep the download click for now. If the same people regularly exchange patches, test one read from a private delivery repo before adding events. For documents, reuse a suitably restricted sync folder. No new service is necessary for a one-off handoff.
 
 **Where the evidence stops:** human-mediated handoffs worked in both directions. Dot used Drive to read a file created locally, then replied in chat. A person relayed the review. A separate check read a public GitHub file at a fixed commit. These checks do not establish access to your private delivery repo, direct upload by Dot, notifications or automatic local execution. The [offline development demo](../examples/development-handoff/README.md) tests a code change, not delivery.

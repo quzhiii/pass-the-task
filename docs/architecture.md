@@ -8,6 +8,8 @@
 
 ![Two possible routes with manual transfer. Either side can make the patch while the other checks it independently. 两边都可以修复，另一边独立复跑。](diagrams/roles.svg)
 
+![The development loop. 任务、隔离开发、补丁和独立复验各自留证。](diagrams/development-loop.svg)
+
 ## 1. Assign the work / 分配工作
 
 Choose a route for this task. The arrows show a person passing approved materials, not one agent starting another. These are examples, not claims that both hosts have the same tools.
