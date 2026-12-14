@@ -4,21 +4,9 @@ English · [简体中文](README.zh-CN.md)
 
 **Let your Dot plan and review. Let your local agent run the test. Stop re-explaining the job in every chat.**
 
-Your coding agent says “tests pass.” Which revision did it run? The reviewer says “looks good.” Did it run the test or read the log? When you still have to ask each agent for the version, evidence, and next step, you are doing the coordination yourself.
+Your local agent says “tests pass.” Did Dot review the same files, or yesterday’s output? Pass the Task gives both sides **one task card, one pinned input, and one checkable receipt**. Either side can initiate; you approve the scope. No remote desktop access or service to install.
 
-Pass the Task is a small set of templates and a plain-text Skill: **one task card, one pinned input, one checkable receipt**. You can try it in chat. There is no orchestration server to install.
-
-[Try it without installing](#try-it-without-installing) · [Both directions](#either-side-can-start) · [Automation roadmap](docs/roadmap.md)
-
-## Why pair Dot with a local agent?
-
-- **You set the scope.** “Review this export, but don’t change the document” travels with the request. You remain the one who approves changes, merges, or publication.
-- **Your personal Dot coordinates and can ask for a second opinion.** It can split the work, collect evidence, and resolve discrepancies. Where native subagents are available, one can design a failure case while another independently checks the same evidence. The parent Dot brings their findings together. **GPT-6.3 Astra + Persistent** is an option for difficult judgment calls where the exact configuration is available, not a requirement for checking a filename.
-- **The local agent owns the real test.** Give it the files, tools, and environment you have already authorized. The receipt says what it actually ran. Reading that receipt is not the same as rerunning the test.
-
-For example, two files are both called `report.pdf`: the original and a new export. Dot can set the rule for identifying the right copy; the local agent can actually open both; a separate reviewer checks whether the evidence points to the intended version. You no longer have to accept “looks good” without knowing which file someone saw.
-
-Models and reasoning modes belong to the runner, not to the Skill. Log **requested configuration, actual configuration, and evidence source** separately for each invocation. Use `UNKNOWN` when the runner does not expose a value. Persistent does not mean unlimited usage or unattended execution on a computer that is off. The workflow does not depend on any one model. See the [execution record](docs/execution-record.md).
+[Try in chat](#try-it-without-installing) · [What passed](docs/validation.md) · [Roadmap](docs/roadmap.md)
 
 ## Try it without installing
 
@@ -26,15 +14,25 @@ Models and reasoning modes belong to the runner, not to the Skill. Log **request
 2. **Give the other side only what it needs.** Paste the card and attach the relevant file or a redacted sample. Ask what was checked, what evidence supports the result, and what did not run.
 3. **Check the receipt against the card.** Match the task ID, revision, attempt, and input. A log review does not count as a second test run.
 
+## Try the wrong-receipt demo
+
+From a downloaded copy, run this with Python 3 (no dependencies):
+
+```bash
+python3 dot-local-agent-handoff/scripts/validate.py examples/json/task.json examples/json/receipt-stale.json
+```
+
+It rejects a receipt marked `PASS` because it belongs to attempt `a01`, not `a02`. [Compare with the matching example](dot-local-agent-handoff/references/structured-check.md). This checks record identity, not whether the work really passed.
+
+## Who does what?
+
+**You** decide the goal and scope. **Your personal Dot** breaks up the work, can assign native subagents when available, and reconciles independent checks. **The local agent** runs the actual test in the authorized environment. Choose GPT-6.3 Astra + Persistent for difficult judgments only where available. The runner sets the model; use `UNKNOWN` when it does not expose the actual configuration. See the [execution record](docs/execution-record.md).
+
 ## Either side can start
 
 ![Both handoff directions have been tested with a person relaying the request or reply; automated dispatch is not enabled.](docs/architecture.png)
 
-| Direction | What we verified |
-| --- | --- |
-| **Dot → local → Dot** | A local agent created a receipt and Dot read the body through its read-only Drive connection, checking input, attempt, and result. In a later attempt the local agent reported invoking the earlier Skill natively; we did not independently inspect its local invocation log. |
-| **Local → Dot → local** | A local agent initiated a synthetic review. Dot read the task directly from Drive and identified one correct and one deliberately wrong result in chat. A person handed the answer back; the local agent checked and transcribed it. Dot did not write to Drive. |
-| **Automatic triggers and direct dispatch** | Not tested. Neither handoff pilot established what local model ran or whether subagents were invoked. |
+**Both human-mediated directions passed.** Dot read a local receipt, and a local agent independently checked a Dot review that a person relayed back. Neither run validated automatic dispatch, direct Dot writes to Drive, or a particular model. [See the evidence boundaries](docs/validation.md).
 
 ## Next: stop forwarding “it’s ready, please take a look”
 
@@ -50,4 +48,4 @@ To reuse the workflow, copy the [entire Skill folder](dot-local-agent-handoff/) 
 
 Keep real project receipts, private links, credentials, and full logs out of the public repository. A receipt is evidence, not new permission.
 
-[MIT](LICENSE) · [Agent Skills specification](https://agentskills.io/specification) · [About ChatGPT Dots](https://learn.chatgpt.com/docs/dots)
+[Related projects](docs/related-projects.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE) · [Agent Skills specification](https://agentskills.io/specification) · [About ChatGPT Dots](https://learn.chatgpt.com/docs/dots)

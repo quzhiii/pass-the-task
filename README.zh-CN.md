@@ -4,21 +4,9 @@
 
 **让云端 Dot 分工和复核，让本地 Agent 真跑。中间不用每次从头讲一遍。**
 
-本地 Agent 说「测试都过了」，你却不知道它跑的是哪个版本。你让另一个 AI 复核，它看了日志，又回了一句「没问题」。最后最费时间的，还是你挨个对版本、问证据、转发结论。
+本地 Agent 说「测试都过了」，可它跑的是哪一版？Dot 看的是同一个文件，还是上次的结果？Pass the Task 用**一张任务单、一个固定版本、一份可核对的回执**解决交接问题。两边都能先发起，你确认权限；不用远控，也不用搭服务。
 
-Pass the Task 给这类协作一个简单的约定：**一张任务单、一个固定版本、一份可核对的回执**。它是可以直接拿来用的模板和纯文本 Skill，不是另一个需要安装和维护的调度平台。
-
-[不安装，直接试](#不安装直接试) · [双向架构](#两边都能发起) · [自动化技术路线图](docs/roadmap.zh-CN.md)
-
-## 为什么用 Dot 搭本地 Agent？
-
-- **人定目标，也定权限。** 比如「只复核这一版导出的 PDF，别改文件」。你不用替每个 Agent 重讲背景，最后是否修改、合并或发布仍由你决定。
-- **Dot 当协调者，也能找独立的帮手。** 你的个人 Dot 负责拆任务、收证据、给结论。支持原生子代理时，可以让一位先设计失败案例，另一位独立核对同一版证据，再由主 Dot 综合。复杂判断可在实际可用时选 **GPT-6.3 Astra + Persistent**；普通查阅和格式核对不必都用同一配置。
-- **本地 Agent 负责云端看不到的现场。** 它可以用你已授权的文件、程序与环境去跑测试、改代码或复现问题，再用回执说清楚「我跑了什么」；Dot 读了回执，并不等于 Dot 亲自跑过。
-
-例如，两个文件都叫 `report.pdf`，一个是原稿，一个是导出的候选。Dot 可以先把「版本和文件哈希必须对应」写成验收条件；本地 Agent 真的打开两份文件核对；复核方判断回执究竟证明了哪一份。少一次把错版本当成通过，就足以让这套交接有用。
-
-模型和推理模式属于各自的运行环境，不是 Skill 的设置。按调用记录**请求配置、实际配置和证据来源**；不可见就写 `UNKNOWN`。Persistent 不意味着有无限额度，也不代表电脑关掉后仍能继续本地任务。本项目不依赖某个模型才能使用；[执行记录模板](docs/execution-record.md)可用来记录不同配置。
+[直接试](#不安装直接试) · [实测记录](docs/validation.md) · [技术路线图](docs/roadmap.zh-CN.md)
 
 ## 不安装，直接试
 
@@ -26,15 +14,25 @@ Pass the Task 给这类协作一个简单的约定：**一张任务单、一个�
 2. **把任务单和一份必要材料交给另一边。** 用聊天文字或附件就行。指定要它回：检查了什么、证据是什么、哪些没测。也可从[任务单](dot-local-agent-handoff/assets/task-card.md)或[复核请求](dot-local-agent-handoff/assets/review-request.md)模板开始。
 3. **拿带编号的回执回来。** 核对任务号、修订与尝试号，以及具体版本和结论。只看了日志，就写「复核了证据」，别写「又独立跑了一遍」。
 
+## 看一次「旧回执被拒收」
+
+下载仓库后，在仓库根目录用 Python 3 运行，不用装依赖：
+
+```bash
+python3 dot-local-agent-handoff/scripts/validate.py examples/json/task.json examples/json/receipt-stale.json
+```
+
+回执虽然写着 `PASS`，但是上一次的 `a01`，不是当前的 `a02`，所以被拒收。[跟正确回执对照试一次](dot-local-agent-handoff/references/structured-check.md)。程序只核对记录，不替人判断业务有没有通过。
+
+## 三方各做什么
+
+**你**定目标和权限；**个人 Dot**拆任务、分配可用的原生子代理并汇总独立复核；**本地 Agent**在你授权的环境里真跑。复杂判断可在可用时选 GPT-6.3 Astra + Persistent，普通核对不必用同一配置。模型由运行端决定，实际配置看不到就记 `UNKNOWN`。见[执行记录](docs/execution-record.md)。
+
 ## 两边都能发起
 
 ![Dot 先发或本地先发都已做过人工交接；人确认许可并转交，未启用自动派单。](docs/architecture.png)
 
-| 方向 | 实测结果 |
-| --- | --- |
-| **Dot → 本地 → Dot** | 本地 Agent 写入新回执，Dot 从只读 Drive 连接读到正文并核对输入、尝试号及结果。另一次本地 Agent 报告原生调用旧版 Skill 成功；没有独立查看本机调用日志。 |
-| **本地 → Dot → 本地** | 本地 Agent 发起一项合成复核。Dot 直接从 Drive 读任务，在聊天指出一对一错；人转回结果后，本地 Agent 核对并转录。两段都经过人工转交；Dot 没有写 Drive。 |
-| **自动触发或直接跨 Agent 派单** | 还没跑过。两个方向的合成测试也没有记录本地模型，不证明用了某个模型或调用过子代理。 |
+**两条人工转交都已通过**：Dot 发起后能读回本地回执；本地发起后也能收到 Dot 的复核，经人转交并在本地核对。没有通过这两次测试验证模型、自动派单或 Dot 写 Drive。[看完整实测边界](docs/validation.md)。
 
 ## 下一步：先省掉「写完了，帮我看一下」
 
@@ -50,4 +48,4 @@ Pass the Task 给这类协作一个简单的约定：**一张任务单、一个�
 
 公开仓库只放方法和合成样例。不要上传真实回执、私有路径、密钥或完整运行日志。回执是证据，不是新增授权。
 
-[MIT 许可证](LICENSE) · [Agent Skills 格式](https://agentskills.io/specification) · [了解 ChatGPT Dots](https://learn.chatgpt.com/docs/dots)
+[相关开源项目](docs/related-projects.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE) · [Agent Skills 格式](https://agentskills.io/specification) · [了解 ChatGPT Dots](https://learn.chatgpt.com/docs/dots)
